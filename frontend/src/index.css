@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", cursive;
+
+  --color-ivory: #f6f3ec;
+  --color-ivory-deep: #efebe3;
+  --color-paper: #ffffff;
+  --color-ink: #14343c;
+  --color-muted: #4d6a71;
+  --color-brand: #0e8a63;
+  --color-brand-dark: #0b6e4f;
+  --color-brand-light: #14a074;
+  --color-mint: #e5f5ed;
+  --color-mint-soft: #f3faf6;
+  --color-line: #e4dfd6;
+  --color-coral: #e24a3b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  #root {
+    min-height: 100svh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-brand) 22%, white);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  .hero-glow {
+    background:
+      radial-gradient(920px 520px at 82% 12%, rgb(14 138 99 / 0.1), transparent 58%),
+      radial-gradient(640px 380px at 8% 88%, rgb(14 138 99 / 0.06), transparent 55%),
+      var(--color-ivory);
+  }
+
+  .soft-card {
+    background: var(--color-paper);
+    border: 1px solid rgb(20 52 60 / 0.08);
+    box-shadow:
+      0 1px 2px rgb(20 52 60 / 0.04),
+      0 18px 40px -24px rgb(20 52 60 / 0.28);
+  }
+}

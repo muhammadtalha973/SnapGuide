@@ -1,0 +1,35 @@
+{
+  "name": "snapguide-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1 ./tests/health.test.js ./tests/models.test.js ./tests/db.test.js ./tests/upload.test.js ./tests/plan.test.js ./tests/vision.test.js ./tests/composition.test.js ./tests/illustration.test.js ./tests/storage.test.js ./tests/export.test.js ./tests/access.test.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1152.0",
+    "@aws-sdk/s3-request-presigner": "^3.1152.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "file-type": "^22.2.0",
+    "helmet": "^8.1.0",
+    "mongoose": "^9.11.2",
+    "multer": "^2.4.0",
+    "openai": "^7.34.0",
+    "pdf-lib": "^1.17.1",
+    "pino": "^9.9.5",
+    "pino-http": "^10.5.0",
+    "sharp": "^0.35.5",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "pino-pretty": "^13.1.1",
+    "supertest": "^7.1.4"
+  }
+}
