@@ -4,11 +4,12 @@ import { evaluateAssemblyPlan, toPublicPlan } from '../services/assemblyPlanServ
 import { deleteGuideAndFiles } from '../services/cleanupService.js'
 import { composeGuide } from '../services/guideCompositionService.js'
 import { assetKey, loadAuthorizedGuide, loadGuideForAsset } from '../services/guideAccessService.js'
-import { createGuide } from '../services/guideRepository.js'
+import { createGuide, findGuidesByOwner } from '../services/guideRepository.js'
 import { exportGuidePdf, exportGuidePng } from '../services/exportService.js'
 import { generateStepIllustrations } from '../services/imageGenerationService.js'
 import { getObject, putObject } from '../services/storageService.js'
-import { incrementUsage } from '../services/usageService.js'
+import { assertGenerationAllowed, incrementUsage, getQuotaForUser } from '../services/usageService.js'
+import { canUsePdf } from '../services/planService.js'
 import { analyzeImage } from '../services/visionService.js'
 import { AppError } from '../utils/AppError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
@@ -88,7 +89,8 @@ async function storeGuideAssets(guideId, { original, composed, illustrations }) 
 
 export const generateGuide = asyncHandler(async (req, res) => {
   const ownerId = ownerIdFromRequest(req)
-  const analysis = await analyzeImage(req.validatedImage)
+  await assertGenerationAllowed(ownerId, req.user)
+  const analysis = await analyzeImage(req.validatedPartsImage, req.validatedAssembledImage)
   const decision = evaluateAssemblyPlan(analysis)
   const publicPlan = toPublicPlan(analysis)
 
@@ -111,7 +113,8 @@ export const generateGuide = asyncHandler(async (req, res) => {
   let composed
   try {
     illustrations = await generateStepIllustrations({
-      referenceImage: req.validatedImage,
+      partsImage: req.validatedPartsImage,
+      assembledImage: req.validatedAssembledImage,
       analysis,
       steps: publicPlan.steps,
     })
@@ -169,10 +172,36 @@ export const generateGuide = asyncHandler(async (req, res) => {
     await incrementUsage(ownerId, { success: true })
   }
 
+  const quota = await getQuotaForUser(ownerId, req.user)
   res.status(200).json({
     ...publicGuide(saved, { includeOwner: true }),
+    ...quota,
     message:
       'Illustrated steps were composed from the photo and a validated plan. Treat the drawings as a draft and confirm them against the manufacturer’s instructions.',
+  })
+})
+
+export const listGuides = asyncHandler(async (req, res) => {
+  const ownerId = readOwnerId(req)
+  const guides = await findGuidesByOwner(ownerId)
+  const quota = await getQuotaForUser(ownerId, req.user)
+  res.status(200).json({
+    success: true,
+    ...quota,
+    guides: guides.map((guide) => ({
+      guideId: guide.id,
+      objectName: guide.objectName || 'Assembly',
+      status: guide.status,
+      stepCount: Array.isArray(guide.steps) ? guide.steps.length : 0,
+      createdAt: guide.createdAt,
+      expiresAt: guide.expiresAt,
+      thumbnailUrl: (() => {
+        const stepCount = Array.isArray(guide.stepImageKeys) ? guide.stepImageKeys.length : 0
+        if (stepCount > 0) return signAssetPath(guide.id, `step-${stepCount}.png`)
+        if (guide.guideImageKey) return signAssetPath(guide.id, 'guide.png')
+        return undefined
+      })(),
+    })),
   })
 })
 
@@ -187,6 +216,14 @@ export const exportGuide = asyncHandler(async (req, res) => {
     throw new AppError('Export format must be png or pdf.', {
       statusCode: 400,
       code: 'VALIDATION_ERROR',
+      retryable: false,
+    })
+  }
+
+  if (format === 'pdf' && !canUsePdf(req.user)) {
+    throw new AppError('PDF export is included on Standard and Premium.', {
+      statusCode: 403,
+      code: 'PLAN_LIMIT',
       retryable: false,
     })
   }

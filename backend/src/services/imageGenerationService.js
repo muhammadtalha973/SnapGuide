@@ -99,7 +99,15 @@ export const imageTransport = {
   edit: editWithOpenAI,
 }
 
-export async function generateStepIllustrations({ referenceImage, analysis, steps }) {
+export async function generateStepIllustrations({
+  partsImage,
+  assembledImage,
+  referenceImage,
+  analysis,
+  steps,
+}) {
+  const parts = partsImage || referenceImage
+  const assembled = assembledImage || parts
   const selected = steps.slice(0, env.MAX_GUIDE_STEPS)
   const illustrations = []
   let previous
@@ -112,12 +120,12 @@ export async function generateStepIllustrations({ referenceImage, analysis, step
       components: analysis.visibleComponents,
     })
 
-    const images = [referenceImage]
+    const images = [parts, assembled]
     if (previous) images.push(previous)
 
     const buffer = await imageTransport.edit({ images, prompt })
     const normalized = await sharp(buffer)
-      .resize(1024, 1024, { fit: 'cover' })
+      .resize(1024, 1024, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
       .png()
       .toBuffer()
 

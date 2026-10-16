@@ -1,24 +1,35 @@
-import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { LogIn } from 'lucide-react'
 import Button from '../components/Button.jsx'
 import TextField from '../components/TextField.jsx'
 import AuthShell from '../components/AuthShell.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import { validateEmail, validatePassword } from '../utils/validateAuth'
+import { navigateAfterAuth, signupUrl } from '../utils/afterAuthNavigate'
+
+function safeNextPath(value) {
+  if (!value || !value.startsWith('/') || value.startsWith('//')) return '/'
+  return value
+}
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const nextPath = safeNextPath(searchParams.get('next'))
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  if (isAuthenticated) {
-    return <Navigate to="/" replace />
-  }
+  useEffect(() => {
+    if (!isAuthenticated) return
+    navigateAfterAuth(navigate, nextPath)
+  }, [isAuthenticated, navigate, nextPath])
+
+  if (isAuthenticated) return null
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -34,7 +45,7 @@ export default function Login() {
     setBusy(true)
     try {
       await login({ email, password })
-      navigate('/', { replace: true })
+      navigateAfterAuth(navigate, nextPath)
     } catch (error) {
       setFormError(error.message || 'Could not log in. Please try again.')
     } finally {
@@ -46,14 +57,17 @@ export default function Login() {
     <AuthShell
       eyebrow="Welcome back"
       title="Log in"
-      subtitle="Sign in to keep your SnapGuide session in this browser."
+      subtitle="Log in to generate your free guide or open the one saved to your account."
       panelTitle="Pick up where you left off."
-      panelText="Log in to generate illustrated assembly guides from a single photo of an unassembled item."
-      highlights={['Generate a visual guide in minutes', 'Download as PNG or PDF', 'Your photo stays in this browser']}
+      panelText="Each account includes one free guide, saved in My Guides."
+      highlights={['One free guide per account', 'Saved in My Guides', 'Download as PNG']}
       footer={
         <p className="text-center text-sm text-muted">
           New to SnapGuide?{' '}
-          <Link to="/signup" className="font-semibold text-brand transition-colors hover:text-brand-dark">
+          <Link
+            to={signupUrl(nextPath)}
+            className="font-semibold text-brand transition-colors hover:text-brand-dark"
+          >
             Create an account
           </Link>
         </p>

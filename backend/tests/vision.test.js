@@ -11,6 +11,7 @@ import {
   sufficientAnalysis,
   unsafeAnalysis,
 } from './fixtures/analysisFixtures.js'
+import { authHeader } from './helpers/authHeader.js'
 
 const originalComplete = visionTransport.complete
 const originalEdit = imageTransport.edit
@@ -31,7 +32,11 @@ async function pngFixture() {
 test('analyzeImage rejects payloads that do not match the schema', async () => {
   visionTransport.complete = async () => ({ objectName: 'Nope' })
   await assert.rejects(
-    () => analyzeImage({ buffer: Buffer.from('x'), mimeType: 'image/png' }),
+    () =>
+      analyzeImage(
+        { buffer: Buffer.from('x'), mimeType: 'image/png' },
+        { buffer: Buffer.from('y'), mimeType: 'image/png' },
+      ),
     (error) => error.code === 'INVALID_AI_RESPONSE',
   )
 })
@@ -42,7 +47,9 @@ test('generate composes illustrated steps when analysis is sufficient', async ()
   const image = await pngFixture()
   const response = await request(app)
     .post('/api/guides/generate')
-    .attach('image', image, { filename: 'shelf.png', contentType: 'image/png' })
+    .set(authHeader())
+    .attach('partsImage', image, { filename: 'parts.png', contentType: 'image/png' })
+    .attach('assembledImage', image, { filename: 'assembled.png', contentType: 'image/png' })
     .expect(200)
 
   assert.equal(response.body.success, true)
@@ -57,7 +64,9 @@ test('generate asks for more information instead of guessing', async () => {
   const image = await pngFixture()
   const response = await request(app)
     .post('/api/guides/generate')
-    .attach('image', image, { filename: 'unclear.png', contentType: 'image/png' })
+    .set(authHeader())
+    .attach('partsImage', image, { filename: 'unclear-parts.png', contentType: 'image/png' })
+    .attach('assembledImage', image, { filename: 'unclear-assembled.png', contentType: 'image/png' })
     .expect(422)
 
   assert.equal(response.body.success, false)
@@ -71,7 +80,9 @@ test('generate rejects unsafe assembly tasks', async () => {
   const image = await pngFixture()
   const response = await request(app)
     .post('/api/guides/generate')
-    .attach('image', image, { filename: 'panel.png', contentType: 'image/png' })
+    .set(authHeader())
+    .attach('partsImage', image, { filename: 'panel-parts.png', contentType: 'image/png' })
+    .attach('assembledImage', image, { filename: 'panel-assembled.png', contentType: 'image/png' })
     .expect(400)
 
   assert.equal(response.body.error.code, 'UNSAFE_REQUEST')
@@ -89,7 +100,9 @@ test('generate does not substitute a demo chair guide when the provider fails', 
   const image = await pngFixture()
   const response = await request(app)
     .post('/api/guides/generate')
-    .attach('image', image, { filename: 'shelf.png', contentType: 'image/png' })
+    .set(authHeader())
+    .attach('partsImage', image, { filename: 'parts.png', contentType: 'image/png' })
+    .attach('assembledImage', image, { filename: 'assembled.png', contentType: 'image/png' })
     .expect(502)
 
   const serialized = JSON.stringify(response.body).toLowerCase()

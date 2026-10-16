@@ -41,6 +41,8 @@ function initials(name) {
 const links = [
   { to: '/#how-it-works', label: 'How It Works' },
   { to: '/#examples', label: 'Examples' },
+  { to: '/guides', label: 'My Guides' },
+  { to: '/pricing', label: 'Pricing' },
 ]
 
 export default function Navbar() {
@@ -77,15 +79,20 @@ export default function Navbar() {
           className="hidden items-center gap-7 text-sm font-semibold text-muted lg:flex"
           aria-label="Primary"
         >
-          {links.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className="text-muted transition-colors duration-150 hover:text-brand"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {links.map((link) => {
+            const active =
+              (link.to === '/guides' && location.pathname.startsWith('/guides')) ||
+              (link.to === '/pricing' && location.pathname === '/pricing')
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={`transition-colors duration-150 hover:text-brand ${active ? 'text-brand' : 'text-muted'}`}
+              >
+                {link.label}
+              </Link>
+            )
+          })}
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
@@ -128,16 +135,21 @@ export default function Navbar() {
       {open ? (
         <div id="mobile-nav" className="border-t border-line bg-ivory px-5 py-4 lg:hidden">
           <nav className="flex flex-col gap-3 text-sm font-semibold" aria-label="Menu">
-            {links.map((link) => (
-              <Link
-                key={link.to}
-                to={link.to}
-                className="rounded-lg px-1 py-1.5 text-ink transition-colors duration-150 hover:bg-mint hover:text-brand"
-                onClick={() => setOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {links.map((link) => {
+              const active =
+              (link.to === '/guides' && location.pathname.startsWith('/guides')) ||
+              (link.to === '/pricing' && location.pathname === '/pricing')
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className={`rounded-lg px-1 py-1.5 transition-colors duration-150 hover:bg-mint hover:text-brand ${active ? 'bg-mint text-brand' : 'text-ink'}`}
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              )
+            })}
             {location.pathname !== '/generate' ? (
               <Link
                 to="/generate"

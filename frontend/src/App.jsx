@@ -8,6 +8,8 @@ import Privacy from './pages/Privacy.jsx'
 import Contact from './pages/Contact.jsx'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
+import Guides from './pages/Guides.jsx'
+import Pricing from './pages/Pricing.jsx'
 
 export default function App() {
   return (
@@ -16,6 +18,9 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/generate" element={<Generate />} />
         <Route path="/result" element={<Result />} />
+        <Route path="/pricing" element={<Pricing />} />
+        <Route path="/guides" element={<Guides />} />
+        <Route path="/guides/:id" element={<Result />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/privacy" element={<Privacy />} />

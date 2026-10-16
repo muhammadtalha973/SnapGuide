@@ -36,6 +36,9 @@ export function createS3Storage() {
       accessKeyId: env.STORAGE_ACCESS_KEY,
       secretAccessKey: env.STORAGE_SECRET_KEY,
     },
+    // R2 rejects AWS SDK v3 default CRC checksums.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
   })
 
   return {

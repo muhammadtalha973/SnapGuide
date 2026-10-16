@@ -10,6 +10,7 @@ import { inspectAndNormalize } from '../src/services/imageProcessingService.js'
 import { imageTransport } from '../src/services/imageGenerationService.js'
 import { visionTransport } from '../src/services/visionService.js'
 import { sufficientAnalysis } from './fixtures/analysisFixtures.js'
+import { authHeader } from './helpers/authHeader.js'
 
 async function pngFixture({ width = 80, height = 80 } = {}) {
   return sharp({
@@ -24,17 +25,34 @@ async function pngFixture({ width = 80, height = 80 } = {}) {
     .toBuffer()
 }
 
+test('POST /api/guides/generate rejects a missing session', async () => {
+  const response = await request(app).post('/api/guides/generate').expect(401)
+  assert.equal(response.body.success, false)
+  assert.equal(response.body.error.code, 'UNAUTHORIZED')
+})
+
 test('POST /api/guides/generate rejects a missing image', async () => {
-  const response = await request(app).post('/api/guides/generate').expect(400)
+  const response = await request(app).post('/api/guides/generate').set(authHeader()).expect(400)
   assert.equal(response.body.success, false)
   assert.equal(response.body.error.code, 'MISSING_IMAGE')
   assert.equal(response.body.error.retryable, false)
+})
+
+test('POST /api/guides/generate rejects a parts photo without the assembled photo', async () => {
+  const image = await pngFixture()
+  const response = await request(app)
+    .post('/api/guides/generate')
+    .set(authHeader())
+    .attach('partsImage', image, { filename: 'parts.png', contentType: 'image/png' })
+    .expect(400)
+  assert.equal(response.body.error.code, 'MISSING_IMAGE')
 })
 
 test('POST /api/guides/generate rejects the wrong field name', async () => {
   const image = await pngFixture()
   const response = await request(app)
     .post('/api/guides/generate')
+    .set(authHeader())
     .attach('photo', image, { filename: 'chair.png', contentType: 'image/png' })
     .expect(400)
   assert.equal(response.body.error.code, 'MISSING_IMAGE')
@@ -43,7 +61,9 @@ test('POST /api/guides/generate rejects the wrong field name', async () => {
 test('POST /api/guides/generate rejects a non-image payload labeled as PNG', async () => {
   const response = await request(app)
     .post('/api/guides/generate')
-    .attach('image', Buffer.from('not-an-image'), { filename: 'chair.png', contentType: 'image/png' })
+    .set(authHeader())
+    .attach('partsImage', Buffer.from('not-an-image'), { filename: 'parts.png', contentType: 'image/png' })
+    .attach('assembledImage', Buffer.from('not-an-image'), { filename: 'assembled.png', contentType: 'image/png' })
     .expect(400)
   assert.equal(response.body.error.code, 'UNSUPPORTED_FILE_TYPE')
 })
@@ -57,7 +77,9 @@ test('POST /api/guides/generate accepts a valid PNG and does not invent a guide'
     const image = await pngFixture({ width: 96, height: 72 })
     const response = await request(app)
       .post('/api/guides/generate')
-      .attach('image', image, { filename: 'chair.png', contentType: 'image/png' })
+      .set(authHeader())
+      .attach('partsImage', image, { filename: 'parts.png', contentType: 'image/png' })
+      .attach('assembledImage', image, { filename: 'assembled.png', contentType: 'image/png' })
       .expect(200)
 
     assert.equal(response.body.success, true)

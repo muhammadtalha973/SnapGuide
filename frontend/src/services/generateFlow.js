@@ -3,7 +3,7 @@ import { generateGuide } from './api'
 
 export { GENERATION_STAGES }
 
-export async function generateAssemblyGuide({ file, onProgress, signal }) {
+export async function generateAssemblyGuide({ partsFile, assembledFile, file, onProgress, signal }) {
   let stageIndex = 0
   onProgress?.({ stageIndex, percent: 8, estimated: true })
 
@@ -14,7 +14,7 @@ export async function generateAssemblyGuide({ file, onProgress, signal }) {
   }, 4000)
 
   try {
-    const guide = await generateGuide(file, { signal })
+    const guide = await generateGuide(partsFile || file, assembledFile, { signal })
     onProgress?.({
       stageIndex: GENERATION_STAGES.length - 1,
       percent: 100,

@@ -4,10 +4,9 @@ import { AppError } from '../utils/AppError.js'
 export const GUIDE_PAGE_WIDTH = 1400
 const MARGIN = 48
 const GAP = 28
-const IMAGE_HEIGHT = 360
-const CAPTION_HEIGHT = 88
-const HEADER_HEIGHT = 118
-const FOOTER_MIN = 140
+const CAPTION_HEIGHT = 300
+const HEADER_HEIGHT = 150
+const FOOTER_MIN = 260
 
 function escapeXml(value) {
   return String(value)
@@ -17,7 +16,7 @@ function escapeXml(value) {
     .replaceAll('"', '&quot;')
 }
 
-function wrapText(text, maxChars) {
+export function wrapText(text, maxChars, maxLines = 5) {
   const words = String(text || '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -36,7 +35,7 @@ function wrapText(text, maxChars) {
     }
   }
   if (current) lines.push(current)
-  return lines.slice(0, 3)
+  return lines.slice(0, maxLines)
 }
 
 function svgBuffer(width, height, inner) {
@@ -51,48 +50,81 @@ function headerSvg(objectName, stepCount) {
     GUIDE_PAGE_WIDTH,
     HEADER_HEIGHT,
     `<rect width="100%" height="100%" fill="#ffffff"/>
-     <text x="${MARGIN}" y="48" font-family="sans-serif" font-size="22" font-weight="700" fill="#0E8A63">SnapGuide</text>
-     <text x="${MARGIN}" y="86" font-family="sans-serif" font-size="32" font-weight="800" fill="#14343C">${title}</text>
-     <text x="${GUIDE_PAGE_WIDTH - MARGIN}" y="48" text-anchor="end" font-family="sans-serif" font-size="16" fill="#4D6A71">${stepCount} illustrated steps</text>`,
+     <text x="${MARGIN}" y="54" font-family="sans-serif" font-size="30" font-weight="700" fill="#0E8A63">SnapGuide</text>
+     <text x="${MARGIN}" y="108" font-family="sans-serif" font-size="44" font-weight="800" fill="#14343C">${title}</text>
+     <text x="${GUIDE_PAGE_WIDTH - MARGIN}" y="54" text-anchor="end" font-family="sans-serif" font-size="22" fill="#4D6A71">${stepCount} illustrated steps</text>`,
   )
 }
 
 function captionSvg(width, step) {
-  const titleLines = wrapText(`${step.number}. ${step.title}`, 42)
-  const bodyLines = wrapText(step.instruction, 48)
+  const titleLines = wrapText(`${step.number}. ${step.title}`, 28, 2)
+  const bodyLines = wrapText(step.instruction, 36, 7)
   const title = titleLines
-    .map((line, index) => `<tspan x="64" dy="${index === 0 ? 0 : 20}">${escapeXml(line)}</tspan>`)
+    .map((line, index) => `<tspan x="84" dy="${index === 0 ? 0 : 32}">${escapeXml(line)}</tspan>`)
     .join('')
   const body = bodyLines
-    .map((line, index) => `<tspan x="64" dy="${index === 0 ? 28 : 18}">${escapeXml(line)}</tspan>`)
+    .map((line, index) => `<tspan x="84" dy="${index === 0 ? 36 : 28}">${escapeXml(line)}</tspan>`)
     .join('')
 
   return svgBuffer(
     width,
     CAPTION_HEIGHT,
     `<rect width="100%" height="100%" fill="#F6F3EC"/>
-     <circle cx="32" cy="32" r="18" fill="#0E8A63"/>
-     <text x="32" y="38" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#ffffff">${step.number}</text>
-     <text y="28" font-family="sans-serif" font-size="16" font-weight="700" fill="#14343C">${title}</text>
-     <text y="28" font-family="sans-serif" font-size="13" fill="#4D6A71">${body}</text>`,
+     <circle cx="40" cy="46" r="24" fill="#0E8A63"/>
+     <text x="40" y="54" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#ffffff">${step.number}</text>
+     <text y="42" font-family="sans-serif" font-size="26" font-weight="700" fill="#14343C">${title}</text>
+     <text y="78" font-family="sans-serif" font-size="22" fill="#4D6A71">${body}</text>`,
   )
 }
 
 function footerSvg(width, height, parts, safetyNotes) {
-  const partLine = parts.slice(0, 8).map((part) => `${part.name} × ${part.quantity}`).join('   ·   ') || 'No separate parts list was identifiable.'
-  const safety = wrapText(safetyNotes[0] || 'Verify these steps against the manufacturer’s instructions.', 110)
-  const safetyText = safety
-    .map((line, index) => `<tspan x="${MARGIN}" dy="${index === 0 ? 0 : 20}">${escapeXml(line)}</tspan>`)
+  const partLine = parts.map((part) => `${part.name} × ${part.quantity}`).join('   ·   ')
+    || 'No separate parts list was identifiable.'
+  const partLines = wrapText(partLine, 72, 4)
+  const partsText = partLines
+    .map((line, index) => `<tspan x="${MARGIN}" dy="${index === 0 ? 0 : 28}">${escapeXml(line)}</tspan>`)
     .join('')
+  const safety = wrapText(safetyNotes[0] || 'Verify these steps against the manufacturer’s instructions.', 76, 3)
+  const safetyText = safety
+    .map((line, index) => `<tspan x="${MARGIN}" dy="${index === 0 ? 0 : 26}">${escapeXml(line)}</tspan>`)
+    .join('')
+  const partsBlockHeight = 28 * Math.max(partLines.length - 1, 0)
 
   return svgBuffer(
     width,
     height,
     `<rect width="100%" height="100%" fill="#ffffff"/>
-     <text x="${MARGIN}" y="36" font-family="sans-serif" font-size="16" font-weight="700" fill="#14343C">Parts list</text>
-     <text x="${MARGIN}" y="62" font-family="sans-serif" font-size="14" fill="#4D6A71">${escapeXml(partLine)}</text>
-     <text x="${MARGIN}" y="100" font-family="sans-serif" font-size="13" fill="#4D6A71">${safetyText}</text>`,
+     <text x="${MARGIN}" y="48" font-family="sans-serif" font-size="26" font-weight="700" fill="#14343C">Parts list</text>
+     <text x="${MARGIN}" y="86" font-family="sans-serif" font-size="22" fill="#4D6A71">${partsText}</text>
+     <text x="${MARGIN}" y="${128 + partsBlockHeight}" font-family="sans-serif" font-size="18" fill="#4D6A71">${safetyText}</text>`,
   )
+}
+
+async function illustrationForSheet(buffer, width, height) {
+  const flattened = await sharp(buffer)
+    .rotate()
+    .flatten({ background: { r: 255, g: 255, b: 255 } })
+    .png()
+    .toBuffer()
+
+  let source = flattened
+  try {
+    const trimmed = await sharp(flattened).trim({ threshold: 18 }).toBuffer()
+    const meta = await sharp(trimmed).metadata()
+    if ((meta.width || 0) >= 24 && (meta.height || 0) >= 24) {
+      source = trimmed
+    }
+  } catch {
+    source = flattened
+  }
+
+  return sharp(source)
+    .resize(width, height, {
+      fit: 'contain',
+      background: { r: 255, g: 255, b: 255, alpha: 1 },
+    })
+    .png()
+    .toBuffer()
 }
 
 export async function composeGuide({ objectName, steps, parts, safetyNotes, illustrations }) {
@@ -107,8 +139,9 @@ export async function composeGuide({ objectName, steps, parts, safetyNotes, illu
   const columns = illustrations.length === 1 ? 1 : 2
   const innerWidth = GUIDE_PAGE_WIDTH - MARGIN * 2
   const cellWidth = columns === 1 ? innerWidth : Math.floor((innerWidth - GAP) / 2)
+  const imageHeight = columns === 1 ? Math.min(720, cellWidth) : cellWidth
   const rows = Math.ceil(illustrations.length / columns)
-  const gridHeight = rows * (IMAGE_HEIGHT + CAPTION_HEIGHT + GAP) - GAP
+  const gridHeight = rows * (imageHeight + CAPTION_HEIGHT + GAP) - GAP
   const height = HEADER_HEIGHT + GAP + gridHeight + GAP + FOOTER_MIN
 
   const composites = [
@@ -119,16 +152,13 @@ export async function composeGuide({ objectName, steps, parts, safetyNotes, illu
     const row = Math.floor(index / columns)
     const col = index % columns
     const left = MARGIN + col * (cellWidth + GAP)
-    const top = HEADER_HEIGHT + GAP + row * (IMAGE_HEIGHT + CAPTION_HEIGHT + GAP)
+    const top = HEADER_HEIGHT + GAP + row * (imageHeight + CAPTION_HEIGHT + GAP)
     const step = steps.find((item) => item.number === illustration.number) || steps[index]
 
-    const fitted = await sharp(illustration.buffer)
-      .resize(cellWidth, IMAGE_HEIGHT, { fit: 'cover', position: 'centre' })
-      .png()
-      .toBuffer()
+    const fitted = await illustrationForSheet(illustration.buffer, cellWidth, imageHeight)
 
     composites.push({ input: fitted, top, left })
-    composites.push({ input: captionSvg(cellWidth, step), top: top + IMAGE_HEIGHT, left })
+    composites.push({ input: captionSvg(cellWidth, step), top: top + imageHeight, left })
   }
 
   composites.push({

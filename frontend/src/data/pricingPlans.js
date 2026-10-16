@@ -1,0 +1,30 @@
+export const pricingPlans = [
+  {
+    id: 'free',
+    name: 'Free',
+    price: '$0',
+    period: '',
+    description: 'Try SnapGuide with one guide.',
+    features: ['1 assembly guide', 'PNG export', 'Saved in My Guides'],
+    cta: 'Stay on Free',
+  },
+  {
+    id: 'standard',
+    name: 'Standard',
+    price: '$19',
+    period: '/ month',
+    description: 'For regular assembly projects.',
+    features: ['8 guides per month', 'PNG and PDF export', 'Saved in My Guides', 'Faster generation'],
+    cta: 'Choose Standard',
+    featured: true,
+  },
+  {
+    id: 'premium',
+    name: 'Premium',
+    price: '$39',
+    period: '/ month',
+    description: 'For frequent builds and teams.',
+    features: ['20 guides per month', 'PNG and PDF export', 'Saved in My Guides', 'Fastest generation'],
+    cta: 'Choose Premium',
+  },
+]

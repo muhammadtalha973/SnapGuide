@@ -8,7 +8,7 @@ REST API for SnapGuide. Phases 1–6 cover health, models, uploads, vision, illu
 - npm 10 or later
 - A MongoDB Atlas cluster (required to **start** the API from Phase 2; not required for unit tests)
 
-An OpenAI API key is required to analyze a photo and generate illustrations. Local disk storage is the default. Set `STORAGE_PROVIDER=s3` plus bucket credentials for private object storage.
+An OpenAI API key is required to analyze a photo and generate illustrations. Local disk storage is the default in development. Production uses `STORAGE_PROVIDER=gridfs` (MongoDB Atlas) so files survive deploys.
 
 Automated tests mock OpenAI and do not bill image or vision calls.
 

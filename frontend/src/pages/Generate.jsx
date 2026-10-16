@@ -1,30 +1,52 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Sparkles } from 'lucide-react'
-import ImageUploader from '../components/ImageUploader.jsx'
+import DualPhotoFields from '../components/DualPhotoFields.jsx'
 import Button from '../components/Button.jsx'
 import LoadingStages from '../components/LoadingStages.jsx'
 import { useUpload } from '../hooks/useUpload.js'
+import { useAuth } from '../hooks/useAuth.js'
 import { GENERATION_STAGES, generateAssemblyGuide } from '../services/generateFlow'
 import { saveGeneratedGuide } from '../services/guideSession'
+import { canGenerate } from '../utils/guideQuota'
+import { signupUrl } from '../utils/afterAuthNavigate'
 
 export default function Generate() {
   const upload = useUpload()
   const navigate = useNavigate()
   const location = useLocation()
-  const autoStart = Boolean(location.state?.autoStart) && upload.isValid
+  const { user, isAuthenticated, ready } = useAuth()
+  const autoStart =
+    Boolean(location.state?.autoStart) &&
+    ready &&
+    isAuthenticated &&
+    upload.isValid &&
+    canGenerate({ user })
   const [running, setRunning] = useState(autoStart)
   const [stageIndex, setStageIndex] = useState(0)
   const [percent, setPercent] = useState(autoStart ? 8 : 0)
   const [generationError, setGenerationError] = useState('')
 
   useEffect(() => {
+    if (!ready) return undefined
+    if (!isAuthenticated) {
+      navigate(signupUrl('/generate'), { replace: true })
+      return
+    }
+    if (!canGenerate({ user })) {
+      navigate('/pricing', { replace: true })
+    }
+  }, [ready, isAuthenticated, user, navigate])
+
+  useEffect(() => {
     if (!autoStart) return undefined
 
+    setRunning(true)
     const controller = new AbortController()
 
     generateAssemblyGuide({
-      file: upload.file,
+      partsFile: upload.partsFile,
+      assembledFile: upload.assembledFile,
       signal: controller.signal,
       onProgress: ({ stageIndex: nextIndex, percent: nextPercent }) => {
         setStageIndex(nextIndex)
@@ -33,25 +55,42 @@ export default function Generate() {
     })
       .then((guide) => {
         saveGeneratedGuide(guide)
-        navigate('/result', { replace: true })
+        navigate(guide.id ? `/guides/${guide.id}` : '/result', { replace: true })
       })
       .catch((error) => {
         if (error.name !== 'AbortError') {
+          if (error.status === 401 || error.code === 'UNAUTHORIZED') {
+            navigate(signupUrl('/generate'), { replace: true })
+            return
+          }
+          if (error.code === 'GUIDE_LIMIT_REACHED') {
+            navigate('/pricing', { replace: true })
+            return
+          }
           setGenerationError(error.message || 'Generation failed. Please try again.')
           setRunning(false)
         }
       })
 
     return () => controller.abort()
-  }, [autoStart, navigate, upload.file])
+  }, [autoStart, navigate, upload.partsFile, upload.assembledFile])
 
   async function startGeneration() {
     if (!upload.isValid) {
-      upload.setError('Please add a photo before generating a guide.')
+      upload.setError('Please add both photos: unassembled parts and the assembled object.')
       return
     }
 
-    const controller = new AbortController()
+    if (!isAuthenticated) {
+      navigate(signupUrl('/generate'))
+      return
+    }
+
+    if (!canGenerate({ user })) {
+      navigate('/pricing')
+      return
+    }
+
     setGenerationError('')
     setRunning(true)
     setStageIndex(0)
@@ -59,17 +98,25 @@ export default function Generate() {
 
     try {
       const guide = await generateAssemblyGuide({
-        file: upload.file,
-        signal: controller.signal,
+        partsFile: upload.partsFile,
+        assembledFile: upload.assembledFile,
         onProgress: ({ stageIndex: nextIndex, percent: nextPercent }) => {
           setStageIndex(nextIndex)
           setPercent(nextPercent)
         },
       })
       saveGeneratedGuide(guide)
-      navigate('/result', { replace: true })
+      navigate(guide.id ? `/guides/${guide.id}` : '/result', { replace: true })
     } catch (error) {
       if (error.name !== 'AbortError') {
+        if (error.status === 401 || error.code === 'UNAUTHORIZED') {
+          navigate(signupUrl('/generate'), { replace: true })
+          return
+        }
+        if (error.code === 'GUIDE_LIMIT_REACHED') {
+          navigate('/pricing', { replace: true })
+          return
+        }
         setGenerationError(error.message || 'Generation failed. Please try again.')
         setRunning(false)
       }
@@ -85,23 +132,19 @@ export default function Generate() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-12 sm:px-6 sm:py-16">
+    <div className="mx-auto max-w-3xl px-5 py-12 sm:px-6 sm:py-16">
       <p className="text-sm font-semibold text-brand">Step 1 of 2</p>
       <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
         Generate an assembly guide
       </h1>
       <p className="mt-3 max-w-xl text-muted">
-        Confirm the photo below, then start generation. SnapGuide will analyze the visible
-        parts and return a draft illustrated guide.
+        Confirm both photos, then start generation. SnapGuide uses the parts layout and the
+        assembled object to draft the steps.
       </p>
 
       <div className="mt-8">
-        <ImageUploader
-          file={upload.file}
-          previewUrl={upload.previewUrl}
-          error={upload.error}
-          onSelectList={upload.selectFromList}
-          onRemove={upload.clear}
+        <DualPhotoFields
+          upload={upload}
           footer={
             <Button
               icon={Sparkles}

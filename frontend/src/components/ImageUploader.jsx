@@ -7,6 +7,11 @@ export default function ImageUploader({
   file,
   previewUrl,
   error,
+  step,
+  title,
+  hint = 'Drag & drop your photo here',
+  emptyDetail = `JPG, PNG or WebP · Max ${MAX_SIZE_LABEL} · 1 image`,
+  compact = false,
   onSelectList,
   onRemove,
   footer,
@@ -22,7 +27,7 @@ export default function ImageUploader({
   }
 
   return (
-    <div className="w-full">
+    <div className="flex h-full w-full min-w-0 flex-col">
       <input
         id={inputId}
         type="file"
@@ -48,24 +53,36 @@ export default function ImageUploader({
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         className={[
-          'soft-card rounded-[28px] border-2 border-dashed p-6 text-center transition-colors duration-150 sm:p-8',
+          `soft-card flex h-full min-h-[280px] min-w-0 flex-col overflow-hidden rounded-[28px] border-2 border-dashed text-center transition-colors duration-150 ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'}`,
           dragging ? 'border-brand bg-mint-soft' : 'border-line bg-paper hover:border-brand hover:bg-mint-soft',
         ].join(' ')}
       >
         {previewUrl ? (
-          <div className="flex flex-col items-center gap-4">
-            <label htmlFor={inputId} className="cursor-pointer">
+          <div className="flex w-full min-w-0 flex-col items-center gap-4">
+            {step || title ? (
+              <div className="w-full min-w-0 px-1 text-center">
+                {step ? (
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">Step {step}</p>
+                ) : null}
+                {title ? (
+                  <p className="mt-1 break-words text-[15px] font-extrabold tracking-tight text-ink">{title}</p>
+                ) : null}
+              </div>
+            ) : null}
+            <label htmlFor={inputId} className="w-full min-w-0 max-w-full cursor-pointer">
               <span className="sr-only">Replace selected photo</span>
-              <span className="block overflow-hidden rounded-2xl border border-line bg-ivory">
+              <span className="block w-full overflow-hidden rounded-2xl border border-line bg-ivory">
                 <SafeImage
                   src={previewUrl}
                   alt={file?.name ? `Preview of ${file.name}` : 'Selected photo preview'}
-                  className="h-40 w-full max-w-xs object-cover sm:h-48"
+                  className={compact ? 'h-32 w-full object-cover' : 'h-40 w-full object-cover sm:h-48'}
                 />
               </span>
             </label>
-            <div>
-              <p className="text-sm font-semibold text-ink">{file?.name}</p>
+            <div className="w-full min-w-0 px-1">
+              <p className="truncate text-sm font-semibold text-ink" title={file?.name}>
+                {file?.name}
+              </p>
               <p className="mt-1 text-xs text-muted">{formatFileSize(file?.size)}</p>
             </div>
             <div className="flex flex-wrap justify-center gap-2">
@@ -87,19 +104,33 @@ export default function ImageUploader({
             </div>
           </div>
         ) : (
-          <label htmlFor={inputId} className="group flex cursor-pointer flex-col items-center">
-            <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-mint text-brand transition-colors duration-150 group-hover:bg-brand group-hover:text-white">
+          <label htmlFor={inputId} className="group flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-mint text-brand transition-colors duration-150 group-hover:bg-brand group-hover:text-white">
               <CloudUpload size={26} aria-hidden="true" />
             </span>
-            <span className="text-base font-bold text-ink">Drag & drop your photo here</span>
-            <span className="mt-1 text-sm text-muted">or click to upload</span>
-            <span className="mt-3 text-xs text-muted">
-              JPG, PNG or WebP · Max {MAX_SIZE_LABEL} · 1 image
+            {step ? (
+              <span className="mt-4 w-full px-1 text-center text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
+                Step {step}
+              </span>
+            ) : null}
+            {title ? (
+              <span className="mt-1.5 w-full break-words px-1 text-center text-[17px] font-extrabold tracking-tight text-ink">
+                {title}
+              </span>
+            ) : null}
+            <span className="mt-2 w-full break-words px-1 text-center text-sm font-medium leading-5 text-muted">
+              {hint}
             </span>
-            <span className="mt-4 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 group-hover:border-brand group-hover:bg-mint group-hover:text-brand">
-              <ImagePlus size={14} aria-hidden="true" />
-              Choose a file
-            </span>
+            <div className="mt-auto flex w-full min-w-0 flex-col items-center gap-4 pt-6">
+              <span className="w-full px-1 text-center text-[13px] leading-5 text-muted/80">or click to upload</span>
+              <span className="w-full break-words px-1 text-center text-[11px] font-semibold tracking-wide text-muted">
+                {emptyDetail}
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-ivory px-3.5 py-1.5 text-xs font-bold text-ink transition-colors duration-150 group-hover:border-brand group-hover:bg-mint group-hover:text-brand">
+                <ImagePlus size={14} aria-hidden="true" />
+                Choose a file
+              </span>
+            </div>
           </label>
         )}
       </div>

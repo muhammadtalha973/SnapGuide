@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: snapguide-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '20'
+      - key: FRONTEND_URL
+        value: https://getsnapguide.com
+      - key: PADDLE_ENV
+        value: sandbox
+      - key: STORAGE_PROVIDER
+        value: gridfs
+      - key: MONGODB_URI
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: FILE_SIGNING_SECRET
+        sync: false
+      - key: PADDLE_API_KEY
+        sync: false
+      - key: PADDLE_CLIENT_TOKEN
+        sync: false
+      - key: PADDLE_PRICE_STANDARD
+        sync: false
+      - key: PADDLE_PRICE_PREMIUM
+        sync: false
+      - key: PADDLE_WEBHOOK_SECRET
+        sync: false

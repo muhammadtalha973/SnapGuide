@@ -7,11 +7,23 @@ export default function Footer() {
         <div className="max-w-md">
           <p className="text-[15px] font-extrabold tracking-tight text-ink">SnapGuide</p>
           <p className="mt-2 text-sm leading-6 text-muted">
-            Turn one photo of an unassembled household item into a clear, illustrated
-            assembly guide.
+            Turn photos of the unassembled parts and the finished object into a clear,
+            illustrated assembly guide.
           </p>
         </div>
         <nav className="flex gap-6 text-sm font-semibold text-muted" aria-label="Footer">
+          <Link
+            to="/guides"
+            className="text-muted transition-colors duration-150 hover:text-brand"
+          >
+            My Guides
+          </Link>
+          <Link
+            to="/pricing"
+            className="text-muted transition-colors duration-150 hover:text-brand"
+          >
+            Pricing
+          </Link>
           <Link
             to="/privacy"
             className="text-muted transition-colors duration-150 hover:text-brand"

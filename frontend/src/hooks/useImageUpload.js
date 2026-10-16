@@ -1,61 +1,98 @@
 import { useCallback, useEffect, useState } from 'react'
 import { validateImage } from '../utils/validateImage'
 
+function revoke(url) {
+  if (url) URL.revokeObjectURL(url)
+}
+
 export function useImageUpload() {
-  const [file, setFile] = useState(null)
-  const [previewUrl, setPreviewUrl] = useState(null)
+  const [partsFile, setPartsFile] = useState(null)
+  const [assembledFile, setAssembledFile] = useState(null)
+  const [partsPreviewUrl, setPartsPreviewUrl] = useState(null)
+  const [assembledPreviewUrl, setAssembledPreviewUrl] = useState(null)
+  const [partsError, setPartsError] = useState('')
+  const [assembledError, setAssembledError] = useState('')
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl)
-    }
-  }, [previewUrl])
+  useEffect(() => () => revoke(partsPreviewUrl), [partsPreviewUrl])
+  useEffect(() => () => revoke(assembledPreviewUrl), [assembledPreviewUrl])
 
   const setErrorMessage = useCallback((message) => {
     setError(message)
   }, [])
 
-  const selectFile = useCallback((nextFile) => {
+  const selectSlot = useCallback((slot, nextFile) => {
     const result = validateImage(nextFile)
+    const setSlotError = slot === 'parts' ? setPartsError : setAssembledError
     if (!result.ok) {
-      setError(result.error)
+      setSlotError(result.error)
       return false
     }
 
+    setSlotError('')
     setError('')
-    setFile(nextFile)
-    setPreviewUrl(URL.createObjectURL(nextFile))
+    if (slot === 'parts') {
+      setPartsFile(nextFile)
+      setPartsPreviewUrl(URL.createObjectURL(nextFile))
+    } else {
+      setAssembledFile(nextFile)
+      setAssembledPreviewUrl(URL.createObjectURL(nextFile))
+    }
     return true
   }, [])
 
   const selectFromList = useCallback(
-    (fileList) => {
+    (slot, fileList) => {
       const files = Array.from(fileList || [])
       if (files.length === 0) return false
       if (files.length > 1) {
-        setError('Please upload exactly one image.')
+        const message = 'Please upload exactly one image in this slot.'
+        if (slot === 'parts') setPartsError(message)
+        else setAssembledError(message)
         return false
       }
-      return selectFile(files[0])
+      return selectSlot(slot, files[0])
     },
-    [selectFile],
+    [selectSlot],
   )
 
+  const clearSlot = useCallback((slot) => {
+    if (slot === 'parts') {
+      setPartsFile(null)
+      setPartsPreviewUrl(null)
+      setPartsError('')
+    } else {
+      setAssembledFile(null)
+      setAssembledPreviewUrl(null)
+      setAssembledError('')
+    }
+    setError('')
+  }, [])
+
   const clear = useCallback(() => {
-    setFile(null)
-    setPreviewUrl(null)
+    setPartsFile(null)
+    setAssembledFile(null)
+    setPartsPreviewUrl(null)
+    setAssembledPreviewUrl(null)
+    setPartsError('')
+    setAssembledError('')
     setError('')
   }, [])
 
   return {
-    file,
-    previewUrl,
+    partsFile,
+    assembledFile,
+    partsPreviewUrl,
+    assembledPreviewUrl,
+    partsError,
+    assembledError,
     error,
     setError: setErrorMessage,
-    selectFile,
     selectFromList,
+    clearSlot,
     clear,
-    isValid: Boolean(file) && !error,
+    isValid: Boolean(partsFile && assembledFile) && !partsError && !assembledError && !error,
+    file: partsFile,
+    previewUrl: partsPreviewUrl,
   }
 }

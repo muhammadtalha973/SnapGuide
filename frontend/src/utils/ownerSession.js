@@ -1,20 +1,42 @@
 const OWNER_KEY = 'snapguide.ownerId'
 const OWNER_PATTERN = /^[a-zA-Z0-9_-]{16,128}$/
 
-export function getStoredOwnerId() {
+function readStore(store) {
   try {
-    const value = sessionStorage.getItem(OWNER_KEY) || ''
-    return OWNER_PATTERN.test(value) ? value : ''
+    return store.getItem(OWNER_KEY) || ''
   } catch {
     return ''
   }
 }
 
-export function storeOwnerId(ownerId) {
-  if (!OWNER_PATTERN.test(ownerId || '')) return
+function writeStore(store, value) {
   try {
-    sessionStorage.setItem(OWNER_KEY, ownerId)
+    store.setItem(OWNER_KEY, value)
   } catch {
     /* ignore quota / private mode */
+  }
+}
+
+export function getStoredOwnerId() {
+  const value = readStore(localStorage) || readStore(sessionStorage)
+  return OWNER_PATTERN.test(value) ? value : ''
+}
+
+export function storeOwnerId(ownerId) {
+  if (!OWNER_PATTERN.test(ownerId || '')) return
+  writeStore(localStorage, ownerId)
+  writeStore(sessionStorage, ownerId)
+}
+
+export function clearOwnerId() {
+  try {
+    localStorage.removeItem(OWNER_KEY)
+  } catch {
+    /* ignore */
+  }
+  try {
+    sessionStorage.removeItem(OWNER_KEY)
+  } catch {
+    /* ignore */
   }
 }

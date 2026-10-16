@@ -1,13 +1,13 @@
 export const GENERATION_STAGES = [
   {
     id: 'analyze',
-    label: 'Analyzing your photo',
-    detail: 'Reading visible shapes, edges, and materials.',
+    label: 'Analyzing your photos',
+    detail: 'Reading the parts layout and the assembled object.',
   },
   {
     id: 'identify',
     label: 'Identifying visible components',
-    detail: 'Grouping the parts that appear in the frame.',
+    detail: 'Matching loose parts to the finished object.',
   },
   {
     id: 'illustrate',

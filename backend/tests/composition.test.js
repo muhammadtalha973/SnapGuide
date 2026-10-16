@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import sharp from 'sharp'
-import { composeGuide, GUIDE_PAGE_WIDTH } from '../src/services/guideCompositionService.js'
+import { composeGuide, GUIDE_PAGE_WIDTH, wrapText } from '../src/services/guideCompositionService.js'
 import { sufficientAnalysis } from './fixtures/analysisFixtures.js'
 import { toPublicPlan } from '../src/services/assemblyPlanService.js'
 
@@ -12,6 +12,16 @@ async function block(color) {
     .png()
     .toBuffer()
 }
+
+test('wrapText keeps several lines of a long instruction', () => {
+  const lines = wrapText(
+    'Use the labeled wooden panels to construct the frame, connecting them with screws and dowels, then attach the X-shaped cross support.',
+    44,
+    5,
+  )
+  assert.equal(lines.length >= 3, true)
+  assert.equal(lines.join(' ').includes('cross support'), true)
+})
 
 test('composeGuide produces a PNG sheet with programmatic captions', async () => {
   const plan = toPublicPlan(sufficientAnalysis())

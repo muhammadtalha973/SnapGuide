@@ -3,10 +3,17 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
+import { createGridFsStorage } from '../src/services/storage/gridfsStorage.js'
 import { createLocalStorage } from '../src/services/storage/localStorage.js'
 import { cleanupExpiredGuides } from '../src/services/cleanupService.js'
 import { createGuide, resetGuideMemory } from '../src/services/guideRepository.js'
 import { putObject, resetStorageAdapter } from '../src/services/storageService.js'
+
+test('gridfs storage rejects bad keys and missing database', async () => {
+  const storage = createGridFsStorage()
+  await assert.rejects(() => storage.get('../secret.png'), (error) => error.code === 'VALIDATION_ERROR')
+  await assert.rejects(() => storage.get('guides/a1/guide.png'), (error) => error.code === 'STORAGE_FAILURE')
+})
 
 test('local storage writes, reads, and rejects path traversal', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'snapguide-storage-'))

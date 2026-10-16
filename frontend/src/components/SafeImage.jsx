@@ -13,7 +13,7 @@ function FallbackArt({ label }) {
   )
 }
 
-export default function SafeImage({ src, alt, className = '' }) {
+export default function SafeImage({ src, alt, className = '', style }) {
   const [failed, setFailed] = useState(false)
 
   if (failed) {
@@ -25,6 +25,7 @@ export default function SafeImage({ src, alt, className = '' }) {
       src={src}
       alt={alt}
       className={className}
+      style={style}
       loading="eager"
       decoding="async"
       onError={() => setFailed(true)}

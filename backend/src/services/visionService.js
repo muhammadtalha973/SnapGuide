@@ -1,7 +1,7 @@
 import sharp from 'sharp'
 import { env } from '../config/env.js'
 import { getOpenAIClient } from '../config/openai.js'
-import { ANALYSIS_SYSTEM_PROMPT, ANALYSIS_USER_TEXT } from '../prompts/analysisPrompt.js'
+import { ANALYSIS_SYSTEM_PROMPT, buildAnalysisUserText } from '../prompts/analysisPrompt.js'
 import { AppError } from '../utils/AppError.js'
 import { logger } from '../utils/logger.js'
 import { OPENAI_ANALYSIS_JSON_SCHEMA, visionAnalysisSchema } from '../validators/analysisSchema.js'
@@ -9,7 +9,7 @@ import { OPENAI_ANALYSIS_JSON_SCHEMA, visionAnalysisSchema } from '../validators
 async function imageDataUrl(image) {
   const resized = await sharp(image.buffer, { failOn: 'error' })
     .rotate()
-    .resize(1280, 1280, { fit: 'inside', withoutEnlargement: true })
+    .resize(2048, 2048, { fit: 'inside', withoutEnlargement: true })
     .toBuffer()
 
   return `data:${image.mimeType};base64,${resized.toString('base64')}`
@@ -67,7 +67,7 @@ function providerFailure(error) {
   })
 }
 
-export async function completeWithOpenAI(image) {
+export async function completeWithOpenAI(partsImage, assembledImage) {
   if (env.NODE_ENV === 'test') {
     throw new AppError('Vision calls are disabled in automated tests.', {
       statusCode: 502,
@@ -77,14 +77,15 @@ export async function completeWithOpenAI(image) {
   }
 
   const openai = getOpenAIClient()
-  const imageUrl = await imageDataUrl(image)
+  const partsUrl = await imageDataUrl(partsImage)
+  const assembledUrl = await imageDataUrl(assembledImage || partsImage)
 
   let completion
   try {
     completion = await openai.chat.completions.create({
       model: env.VISION_MODEL,
       temperature: 0,
-      max_tokens: 2500,
+      max_tokens: 4000,
       response_format: {
         type: 'json_schema',
         json_schema: {
@@ -98,8 +99,11 @@ export async function completeWithOpenAI(image) {
         {
           role: 'user',
           content: [
-            { type: 'text', text: ANALYSIS_USER_TEXT },
-            { type: 'image_url', image_url: { url: imageUrl, detail: 'auto' } },
+            { type: 'text', text: buildAnalysisUserText(env.MAX_GUIDE_STEPS) },
+            { type: 'text', text: 'Image 1 — unassembled parts:' },
+            { type: 'image_url', image_url: { url: partsUrl, detail: 'high' } },
+            { type: 'text', text: 'Image 2 — assembled object:' },
+            { type: 'image_url', image_url: { url: assembledUrl, detail: 'high' } },
           ],
         },
       ],
@@ -136,8 +140,8 @@ export const visionTransport = {
   complete: completeWithOpenAI,
 }
 
-export async function analyzeImage(image) {
-  const raw = await visionTransport.complete(image)
+export async function analyzeImage(partsImage, assembledImage) {
+  const raw = await visionTransport.complete(partsImage, assembledImage)
 
   const parsed = visionAnalysisSchema.safeParse(raw)
   if (!parsed.success) {

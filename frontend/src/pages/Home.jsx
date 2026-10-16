@@ -1,18 +1,21 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { Brain, Download, FileText, ImagePlus, Sparkles } from 'lucide-react'
-import ImageUploader from '../components/ImageUploader.jsx'
+import DualPhotoFields from '../components/DualPhotoFields.jsx'
 import Button from '../components/Button.jsx'
 import SampleHeroVisual from '../components/SampleHeroVisual.jsx'
 import GuidePreview from '../components/GuidePreview.jsx'
 import { useUpload } from '../hooks/useUpload.js'
+import { useAuth } from '../hooks/useAuth.js'
 import { sampleGuide } from '../data/sampleGuide'
+import { canGenerate } from '../utils/guideQuota'
+import { signupUrl } from '../utils/afterAuthNavigate'
 
 const steps = [
   {
     icon: ImagePlus,
-    title: '1. Upload Photo',
-    text: 'Add a clear photo of your unassembled item.',
+    title: '1. Upload Two Photos',
+    text: 'Add the unassembled parts and a photo of the assembled object.',
     tone: 'bg-mint text-brand',
   },
   {
@@ -30,7 +33,7 @@ const steps = [
   {
     icon: Download,
     title: '4. Download PNG or PDF',
-    text: 'Save your guide as a PNG or PDF and start assembling.',
+    text: 'Save your guide as a PNG. PDF export is on Standard and Premium.',
     tone: 'bg-mint text-brand',
   },
 ]
@@ -39,6 +42,7 @@ export default function Home() {
   const upload = useUpload()
   const navigate = useNavigate()
   const location = useLocation()
+  const { user, isAuthenticated, ready } = useAuth()
 
   useEffect(() => {
     if (!location.hash) return
@@ -51,7 +55,15 @@ export default function Home() {
 
   function handleGenerate() {
     if (!upload.isValid) {
-      upload.setError('Please add a photo before generating a guide.')
+      upload.setError('Please add both photos: unassembled parts and the assembled object.')
+      return
+    }
+    if (ready && !isAuthenticated) {
+      navigate(signupUrl('/generate'))
+      return
+    }
+    if (!canGenerate({ user })) {
+      navigate('/pricing')
       return
     }
     navigate('/generate', { state: { autoStart: true } })
@@ -61,27 +73,23 @@ export default function Home() {
     <div>
       <section className="hero-glow overflow-hidden">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-10 sm:px-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:pb-20 lg:pt-12">
-          <div>
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-mint px-3 py-1 text-xs font-bold text-brand">
               <Sparkles size={14} aria-hidden="true" />
               AI-Powered Assembly Guides
             </span>
             <h1 className="mt-5 max-w-xl text-4xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[56px]">
-              Turn a Photo into an{' '}
+              Turn Two Photos into an{' '}
               <span className="text-brand">Assembly Guide</span>
             </h1>
             <p className="mt-4 max-w-lg text-base leading-7 text-muted sm:text-lg">
-              Upload a photo of your unassembled item, and let AI create a clear,
-              step-by-step visual guide.
+              Upload the unassembled parts and the finished object. AI uses both to draft a
+              clear, step-by-step visual guide.
             </p>
 
-            <div className="mt-8 max-w-xl">
-              <ImageUploader
-                file={upload.file}
-                previewUrl={upload.previewUrl}
-                error={upload.error}
-                onSelectList={upload.selectFromList}
-                onRemove={upload.clear}
+            <div className="mt-8 w-full min-w-0 max-w-2xl">
+              <DualPhotoFields
+                upload={upload}
                 footer={
                   <Button
                     icon={Sparkles}
@@ -98,7 +106,7 @@ export default function Home() {
                 <span className="mt-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-mint text-[10px] font-bold text-brand">
                   ✓
                 </span>
-                Your photo is uploaded to generate a draft guide, stored privately, and
+                Both photos are uploaded to generate a draft guide, stored privately, and
                 expired after the retention period. Confirm every step before you assemble.
               </p>
             </div>

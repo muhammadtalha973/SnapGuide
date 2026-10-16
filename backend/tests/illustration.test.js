@@ -7,6 +7,7 @@ import { AppError } from '../src/utils/AppError.js'
 import { generateStepIllustrations, imageTransport } from '../src/services/imageGenerationService.js'
 import { visionTransport } from '../src/services/visionService.js'
 import { sufficientAnalysis } from './fixtures/analysisFixtures.js'
+import { authHeader } from './helpers/authHeader.js'
 import { buildIllustrationPrompt } from '../src/prompts/illustrationPrompt.js'
 
 const originalEdit = imageTransport.edit
@@ -45,15 +46,17 @@ test('generateStepIllustrations uses the photo plus prior step as references', a
   }
 
   const analysis = sufficientAnalysis()
+  const photo = { buffer: await pngFixture(), mimeType: 'image/png' }
   const result = await generateStepIllustrations({
-    referenceImage: { buffer: await pngFixture(), mimeType: 'image/png' },
+    partsImage: photo,
+    assembledImage: photo,
     analysis,
     steps: analysis.proposedSteps,
   })
 
   assert.equal(result.length, 2)
-  assert.equal(calls[0].count, 1)
-  assert.equal(calls[1].count, 2)
+  assert.equal(calls[0].count, 2)
+  assert.equal(calls[1].count, 3)
   assert.match(calls[0].prompt, /Step 1 of 2/)
 })
 
@@ -63,7 +66,9 @@ test('generate returns a composed guide image when analysis and illustrations su
 
   const response = await request(app)
     .post('/api/guides/generate')
-    .attach('image', await pngFixture(), { filename: 'shelf.png', contentType: 'image/png' })
+    .set(authHeader())
+    .attach('partsImage', await pngFixture(), { filename: 'parts.png', contentType: 'image/png' })
+    .attach('assembledImage', await pngFixture(), { filename: 'assembled.png', contentType: 'image/png' })
     .expect(200)
 
   assert.equal(response.body.success, true)
@@ -86,7 +91,9 @@ test('generate does not fall back to the sample chair when illustration fails', 
 
   const response = await request(app)
     .post('/api/guides/generate')
-    .attach('image', await pngFixture(), { filename: 'shelf.png', contentType: 'image/png' })
+    .set(authHeader())
+    .attach('partsImage', await pngFixture(), { filename: 'parts.png', contentType: 'image/png' })
+    .attach('assembledImage', await pngFixture(), { filename: 'assembled.png', contentType: 'image/png' })
     .expect(502)
 
   const serialized = JSON.stringify(response.body).toLowerCase()

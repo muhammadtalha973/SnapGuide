@@ -1,8 +1,17 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
+import BackLink from './BackLink.jsx'
+
+function backTarget(pathname) {
+  if (pathname.startsWith('/guides/') || pathname === '/result') return '/guides'
+  return '/'
+}
 
 export default function Layout() {
+  const { pathname } = useLocation()
+  const showBack = pathname !== '/'
+
   return (
     <div className="flex min-h-svh flex-col bg-ivory text-ink">
       <a
@@ -12,6 +21,11 @@ export default function Layout() {
         Skip to content
       </a>
       <Navbar />
+      {showBack ? (
+        <div className="mx-auto w-full max-w-6xl px-5 pt-5 sm:px-6">
+          <BackLink to={backTarget(pathname)} />
+        </div>
+      ) : null}
       <main id="main-content" className="flex-1">
         <Outlet />
       </main>

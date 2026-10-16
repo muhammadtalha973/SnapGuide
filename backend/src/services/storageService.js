@@ -22,6 +22,12 @@ export async function getStorage() {
     return adapter
   }
 
+  if (env.STORAGE_PROVIDER === 'gridfs') {
+    const { createGridFsStorage } = await import('./storage/gridfsStorage.js')
+    adapter = createGridFsStorage()
+    return adapter
+  }
+
   adapter = createLocalStorage(localStorageRoot())
   return adapter
 }

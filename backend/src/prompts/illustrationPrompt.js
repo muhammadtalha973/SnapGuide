@@ -1,25 +1,23 @@
 export function buildIllustrationPrompt({ objectName, step, totalSteps, components }) {
   const componentList = components
-    .slice(0, 12)
+    .slice(0, 24)
     .map((part) => `${part.name} (visible count ${part.quantityVisible})`)
     .join('; ')
 
-  return `Create a clear technical assembly illustration based on the supplied photograph and validated assembly step.
+  return `Create a single centered technical drawing of the object only. Fill most of the frame with the furniture or parts.
+
+You are given reference photos: first the unassembled parts, then the fully assembled object. Match materials, color, and the finished look from the assembled photo. Use the parts photo for component shapes. Show this step as a stage between those two photos.
 
 Preserve the identifiable appearance, approximate proportions, material, and color of the photographed object and its visible components.
 
-Show the object at the correct stage of the assembly sequence. Represent the intended movement or attachment clearly, using only relationships supported by the validated assembly plan.
+Show the object at the correct stage of the assembly sequence. Represent the intended movement or attachment with simple arrows only, no words on the arrows.
 
-Use a clean white background, consistent visual style, uncluttered composition, and sufficient space for a step number and short caption.
-
-Do not add unsupported components or invent hidden mechanical connections. Do not depict an uncertain action as established fact.
-
-Return the illustration without relying on small embedded text for the step number, labels, or instructions. The application will render those elements programmatically.
+IMPORTANT: The image must be a picture of the object on a plain white background. Do not create a two-column layout. Do not draw a caption panel, sidebar, instruction card, title, "Step 1 of 4", or any other writing. No letters, numbers, labels, or watermarks except part codes that are already stamped on the photographed wood. Draw without relying on small embedded text. SnapGuide will print the instructions under the image in HTML, so never paint those sentences into the picture.
 
 Object: ${objectName}
-Step ${step.number} of ${totalSteps}: ${step.title}
-Visible action to show: ${step.instruction}
+This is Step ${step.number} of ${totalSteps} (do not write that in the image): ${step.title}
+Draw this action (do not write these words): ${step.instruction}
 Evidence for this step: ${step.evidenceSummary}
 Visible components that may appear: ${componentList || 'only components visible in the photograph'}
-Do not draw fasteners, tools, or parts that were not listed as visible.`
+Do not add unsupported components. Do not draw fasteners, tools, or parts that were not listed as visible.`
 }

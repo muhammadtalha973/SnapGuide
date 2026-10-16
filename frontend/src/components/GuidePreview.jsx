@@ -1,6 +1,7 @@
-import { forwardRef } from 'react'
+import { forwardRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import GuideStepCard from './GuideStepCard.jsx'
+import GuideStepLightbox from './GuideStepLightbox.jsx'
 import PartsList from './PartsList.jsx'
 import { SAMPLE_GUIDE_NOTICE } from '../data/sampleGuide'
 
@@ -8,9 +9,12 @@ const GuidePreview = forwardRef(function GuidePreview(
   { guide, compact = false, showSampleLabel = false },
   ref,
 ) {
+  const [openStep, setOpenStep] = useState(null)
   const gridClass = compact
     ? 'grid-cols-2 gap-3 lg:grid-cols-3'
-    : 'grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3'
+    : guide.isSample
+      ? 'grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3'
+      : 'grid-cols-1 gap-6 xl:grid-cols-2'
 
   return (
     <article
@@ -47,7 +51,13 @@ const GuidePreview = forwardRef(function GuidePreview(
 
         <div className={`grid ${gridClass}`}>
           {guide.steps.map((step) => (
-            <GuideStepCard key={step.number} step={step} compact={compact} />
+            <GuideStepCard
+              key={step.number}
+              step={step}
+              compact={compact}
+              originalIllustration={!guide.isSample}
+              onOpen={setOpenStep}
+            />
           ))}
           <PartsList parts={guide.parts} compact={compact} />
         </div>
@@ -61,6 +71,13 @@ const GuidePreview = forwardRef(function GuidePreview(
           </p>
         </div>
       </div>
+      {openStep ? (
+        <GuideStepLightbox
+          step={openStep}
+          originalIllustration={!guide.isSample}
+          onClose={() => setOpenStep(null)}
+        />
+      ) : null}
     </article>
   )
 })

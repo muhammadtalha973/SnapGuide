@@ -52,6 +52,58 @@ export async function deleteGuideById(id) {
   memory.delete(String(id))
 }
 
+export async function transferOwnerGuides(fromOwnerId, toOwnerId) {
+  if (!fromOwnerId || !toOwnerId || fromOwnerId === toOwnerId) return
+
+  if (isDbConnected()) {
+    await Guide.updateMany({ ownerId: fromOwnerId }, { $set: { ownerId: toOwnerId } })
+    return
+  }
+
+  for (const guide of memory.values()) {
+    if (guide.ownerId === fromOwnerId) {
+      guide.ownerId = toOwnerId
+      guide.updatedAt = new Date()
+    }
+  }
+}
+
+export async function countCompletedGuides(ownerId) {
+  if (!ownerId) return 0
+
+  if (isDbConnected()) {
+    return Guide.countDocuments({ ownerId, status: 'completed' })
+  }
+
+  return [...memory.values()].filter((guide) => guide.ownerId === ownerId && guide.status === 'completed').length
+}
+
+export async function findGuidesByOwner(ownerId, { limit = 40, now = new Date() } = {}) {
+  if (!ownerId) return []
+
+  if (isDbConnected()) {
+    const docs = await Guide.find({
+      ownerId,
+      status: 'completed',
+      expiresAt: { $gt: now },
+    })
+      .sort({ createdAt: -1 })
+      .limit(limit)
+    return docs.map(asRecord)
+  }
+
+  return [...memory.values()]
+    .filter(
+      (guide) =>
+        guide.ownerId === ownerId &&
+        guide.status === 'completed' &&
+        (!guide.expiresAt || new Date(guide.expiresAt) > now),
+    )
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    .slice(0, limit)
+    .map(asRecord)
+}
+
 export async function findExpiredGuides(now = new Date()) {
   if (isDbConnected()) {
     const docs = await Guide.find({ expiresAt: { $lte: now } }).limit(100)

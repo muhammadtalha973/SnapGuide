@@ -7,9 +7,9 @@ import { asyncHandler } from '../utils/asyncHandler.js'
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    files: 1,
+    files: 2,
     fileSize: env.MAX_UPLOAD_MB * 1024 * 1024,
-    fields: 4,
+    fields: 8,
     fieldNameSize: 64,
     fieldSize: 1024,
   },
@@ -28,11 +28,14 @@ function mapMulterError(error) {
     }
 
     if (error.code === 'LIMIT_UNEXPECTED_FILE' || error.code === 'LIMIT_FILE_COUNT') {
-      return new AppError('Upload exactly one image using the image field.', {
-        statusCode: 400,
-        code: 'MISSING_IMAGE',
-        retryable: false,
-      })
+      return new AppError(
+        'Upload two photos: unassembled parts (partsImage) and the assembled object (assembledImage).',
+        {
+          statusCode: 400,
+          code: 'MISSING_IMAGE',
+          retryable: false,
+        },
+      )
     }
 
     return new AppError('The upload could not be processed.', {
@@ -46,21 +49,33 @@ function mapMulterError(error) {
 }
 
 export function acceptGuideImage(req, res, next) {
-  upload.single('image')(req, res, (error) => {
+  upload.fields([
+    { name: 'partsImage', maxCount: 1 },
+    { name: 'assembledImage', maxCount: 1 },
+  ])(req, res, (error) => {
     next(error ? mapMulterError(error) : undefined)
   })
 }
 
 export const validateGuideImage = asyncHandler(async (req, res, next) => {
-  if (!req.file?.buffer) {
-    throw new AppError('Please choose one photo to continue.', {
-      statusCode: 400,
-      code: 'MISSING_IMAGE',
-      retryable: false,
-    })
+  const partsFile = req.files?.partsImage?.[0]
+  const assembledFile = req.files?.assembledImage?.[0]
+
+  if (!partsFile?.buffer || !assembledFile?.buffer) {
+    throw new AppError(
+      'Please upload two photos: the unassembled parts, then the assembled object.',
+      {
+        statusCode: 400,
+        code: 'MISSING_IMAGE',
+        retryable: false,
+      },
+    )
   }
 
-  req.validatedImage = await inspectAndNormalize(req.file.buffer)
-  req.file.buffer = req.validatedImage.buffer
+  req.validatedPartsImage = await inspectAndNormalize(partsFile.buffer)
+  req.validatedAssembledImage = await inspectAndNormalize(assembledFile.buffer)
+  req.validatedImage = req.validatedPartsImage
+  partsFile.buffer = req.validatedPartsImage.buffer
+  assembledFile.buffer = req.validatedAssembledImage.buffer
   next()
 })

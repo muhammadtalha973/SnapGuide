@@ -4,6 +4,7 @@ import { AppError } from '../utils/AppError.js'
 import { logger } from '../utils/logger.js'
 import { Guide } from '../models/Guide.js'
 import { GenerationUsage } from '../models/GenerationUsage.js'
+import { User } from '../models/User.js'
 
 mongoose.set('strictQuery', true)
 mongoose.set('autoIndex', false)
@@ -45,7 +46,7 @@ export async function connectDb(uri = env.MONGODB_URI) {
       maxPoolSize: 10,
     })
     await replaceNonTtlExpiresAtIndex()
-    await Promise.all([Guide.syncIndexes(), GenerationUsage.syncIndexes()])
+    await Promise.all([Guide.syncIndexes(), GenerationUsage.syncIndexes(), User.syncIndexes()])
     logger.info(
       {
         host: mongoose.connection.host,

@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --test --test-concurrency=1 ./tests/health.test.js ./tests/models.test.js ./tests/db.test.js ./tests/upload.test.js ./tests/plan.test.js ./tests/vision.test.js ./tests/composition.test.js ./tests/illustration.test.js ./tests/storage.test.js ./tests/export.test.js ./tests/access.test.js"
+    "test": "node --test --test-concurrency=1 ./tests/health.test.js ./tests/models.test.js ./tests/db.test.js ./tests/upload.test.js ./tests/plan.test.js ./tests/analysisPrompt.test.js ./tests/vision.test.js ./tests/composition.test.js ./tests/illustration.test.js ./tests/storage.test.js ./tests/export.test.js ./tests/access.test.js ./tests/auth.test.js ./tests/quota.test.js ./tests/billing.test.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1152.0",
@@ -19,6 +19,7 @@
     "express": "^5.1.0",
     "file-type": "^22.2.0",
     "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.11.2",
     "multer": "^2.4.0",
     "openai": "^7.34.0",

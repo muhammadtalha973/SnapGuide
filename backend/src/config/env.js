@@ -37,7 +37,7 @@ const envSchema = z.object({
   IMAGE_QUALITY: z.enum(['low', 'medium', 'high', 'auto']).default('medium'),
   IMAGE_TIMEOUT_MS: z.coerce.number().int().min(15000).max(180000).default(90000),
   MAX_GUIDE_STEPS: z.coerce.number().int().min(1).max(12).default(6),
-  STORAGE_PROVIDER: z.enum(['local', 's3']).default('local'),
+  STORAGE_PROVIDER: z.enum(['local', 's3', 'gridfs']).default('local'),
   STORAGE_LOCAL_DIR: z.string().trim().min(1).optional(),
   STORAGE_BUCKET: z.string().trim().min(1).optional(),
   STORAGE_ACCESS_KEY: z.string().trim().min(1).optional(),
@@ -49,6 +49,36 @@ const envSchema = z.object({
     z.string().min(16).optional(),
   ),
   SIGNED_URL_TTL_SECONDS: z.coerce.number().int().min(60).max(86400).default(900),
+  JWT_SECRET: z.preprocess((value) => {
+    if (value === '' || value == null) return undefined
+    return String(value).trim() || undefined
+  }, z.string().min(16).optional()),
+  PADDLE_API_KEY: z.preprocess((value) => {
+    if (value === '' || value == null) return undefined
+    const trimmed = String(value).trim()
+    return trimmed === '' ? undefined : trimmed
+  }, z.string().min(8).optional()),
+  PADDLE_WEBHOOK_SECRET: z.preprocess((value) => {
+    if (value === '' || value == null) return undefined
+    const trimmed = String(value).trim()
+    return trimmed === '' ? undefined : trimmed
+  }, z.string().min(8).optional()),
+  PADDLE_CLIENT_TOKEN: z.preprocess((value) => {
+    if (value === '' || value == null) return undefined
+    const trimmed = String(value).trim()
+    return trimmed === '' ? undefined : trimmed
+  }, z.string().min(8).optional()),
+  PADDLE_ENV: z.enum(['sandbox', 'production']).default('sandbox'),
+  PADDLE_PRICE_STANDARD: z.preprocess((value) => {
+    if (value === '' || value == null) return undefined
+    const trimmed = String(value).trim()
+    return trimmed === '' ? undefined : trimmed
+  }, z.string().min(3).optional()),
+  PADDLE_PRICE_PREMIUM: z.preprocess((value) => {
+    if (value === '' || value == null) return undefined
+    const trimmed = String(value).trim()
+    return trimmed === '' ? undefined : trimmed
+  }, z.string().min(3).optional()),
 })
 
 const parsed = envSchema.safeParse(process.env)
@@ -60,10 +90,29 @@ if (!parsed.success) {
   throw new Error(`Invalid environment configuration: ${details}`)
 }
 
+if (parsed.data.NODE_ENV === 'production' && parsed.data.STORAGE_PROVIDER === 'local') {
+  throw new Error(
+    'Invalid environment configuration: STORAGE_PROVIDER must be gridfs or s3 in production (Render disk is wiped on deploy).',
+  )
+}
+
+if (
+  parsed.data.NODE_ENV === 'production' &&
+  parsed.data.STORAGE_PROVIDER === 's3' &&
+  (!parsed.data.STORAGE_BUCKET || !parsed.data.STORAGE_ACCESS_KEY || !parsed.data.STORAGE_SECRET_KEY)
+) {
+  throw new Error(
+    'Invalid environment configuration: STORAGE_BUCKET, STORAGE_ACCESS_KEY, and STORAGE_SECRET_KEY are required when STORAGE_PROVIDER=s3.',
+  )
+}
+
 export const env = Object.freeze({
   ...parsed.data,
   LOG_LEVEL: parsed.data.LOG_LEVEL ?? (parsed.data.NODE_ENV === 'production' ? 'info' : 'debug'),
   FILE_SIGNING_SECRET:
     parsed.data.FILE_SIGNING_SECRET ??
     (parsed.data.NODE_ENV === 'production' ? undefined : 'dev-file-signing-secret'),
+  JWT_SECRET:
+    parsed.data.JWT_SECRET ??
+    (parsed.data.NODE_ENV === 'production' ? undefined : 'dev-jwt-signing-secret'),
 })
