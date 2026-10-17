@@ -46,6 +46,7 @@ const allowedOrigins = new Set([
   'http://127.0.0.1:5175',
   'https://getsnapguide.com',
   'https://www.getsnapguide.com',
+  'https://snapguide.pages.dev',
 ])
 
 function isAllowedOrigin(origin) {
@@ -55,6 +56,8 @@ function isAllowedOrigin(origin) {
     return (
       host === 'getsnapguide.com' ||
       host === 'www.getsnapguide.com' ||
+      host === 'snapguide.pages.dev' ||
+      host.endsWith('.snapguide.pages.dev') ||
       host.endsWith('.ngrok-free.app') ||
       host.endsWith('.ngrok.app') ||
       host.endsWith('.ngrok-free.dev') ||
