@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { env } from '../config/env.js'
 import { User } from '../models/User.js'
+import { billingEnvMatches, currentPaddleEnv } from './planService.js'
 import { AppError } from '../utils/AppError.js'
 
 function paddleBase() {
@@ -89,7 +90,7 @@ export async function createCheckoutSession(user, plan) {
     collection_mode: 'automatic',
     custom_data: { userId, plan },
   }
-  if (user.paddleCustomerId) body.customer_id = user.paddleCustomerId
+  if (user.paddleCustomerId && billingEnvMatches(user)) body.customer_id = user.paddleCustomerId
 
   const transaction = await paddleRequest('/transactions', { method: 'POST', body })
   const transactionId = transaction?.id || ''
@@ -146,6 +147,7 @@ async function applySubscription({ userId, customerId, subscriptionId, priceId, 
       paddleCustomerId: customerId || '',
       paddleSubscriptionId: subscriptionId || '',
       paddlePriceId: priceId || '',
+      paddleEnv: currentPaddleEnv(),
     },
   )
 }

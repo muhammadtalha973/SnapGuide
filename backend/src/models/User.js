@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema(
     paddleCustomerId: { type: String, default: '', maxlength: 128 },
     paddleSubscriptionId: { type: String, default: '', maxlength: 128 },
     paddlePriceId: { type: String, default: '', maxlength: 128 },
+    paddleEnv: { type: String, enum: ['sandbox', 'production'], default: undefined },
   },
   {
     timestamps: true,
