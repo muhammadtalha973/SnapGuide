@@ -34,6 +34,8 @@ export function mapApiGuide(payload, resolveUrl = (value) => value) {
     safetyNotice:
       safetyNotes.join(' ') ||
       'Always check AI-generated assembly instructions against the manufacturer’s manual before you begin.',
+    partsImageUrl: resolveUrl(payload.partsImageUrl || ''),
+    assembledImageUrl: resolveUrl(payload.assembledImageUrl || ''),
     guideImageUrl: resolveUrl(payload.guideImageUrl || ''),
     status: payload.status,
     uncertainties: payload.uncertainties || [],

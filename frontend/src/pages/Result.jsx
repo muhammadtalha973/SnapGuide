@@ -107,31 +107,34 @@ export default function Result() {
         />
       </div>
 
-      {upload.partsPreviewUrl || upload.assembledPreviewUrl ? (
+      {upload.partsPreviewUrl ||
+      upload.assembledPreviewUrl ||
+      guide.partsImageUrl ||
+      guide.assembledImageUrl ? (
         <div className="mb-6 grid gap-3 sm:grid-cols-2">
-          {upload.partsPreviewUrl ? (
+          {upload.partsPreviewUrl || guide.partsImageUrl ? (
             <div className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-3">
               <SafeImage
-                src={upload.partsPreviewUrl}
+                src={upload.partsPreviewUrl || guide.partsImageUrl}
                 alt="Unassembled parts you uploaded"
                 className="h-16 w-16 rounded-xl object-cover"
               />
               <div>
                 <p className="text-sm font-bold text-ink">Unassembled parts</p>
-                <p className="text-xs text-muted">{upload.partsFile?.name || 'Parts photo'}</p>
+                <p className="text-xs text-muted">{upload.partsFile?.name || 'Your parts photo'}</p>
               </div>
             </div>
           ) : null}
-          {upload.assembledPreviewUrl ? (
+          {upload.assembledPreviewUrl || guide.assembledImageUrl ? (
             <div className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-3">
               <SafeImage
-                src={upload.assembledPreviewUrl}
+                src={upload.assembledPreviewUrl || guide.assembledImageUrl}
                 alt="Assembled object you uploaded"
                 className="h-16 w-16 rounded-xl object-cover"
               />
               <div>
                 <p className="text-sm font-bold text-ink">Assembled object</p>
-                <p className="text-xs text-muted">{upload.assembledFile?.name || 'Assembled photo'}</p>
+                <p className="text-xs text-muted">{upload.assembledFile?.name || 'Your assembled photo'}</p>
               </div>
             </div>
           ) : null}

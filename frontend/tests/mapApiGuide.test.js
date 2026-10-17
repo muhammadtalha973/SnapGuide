@@ -10,6 +10,8 @@ test('mapApiGuide maps a completed API payload into the preview shape', () => {
       ownerId: 'anon_owner_token_here',
       status: 'completed',
       objectName: 'Flat-pack shelf',
+      partsImageUrl: '/api/guides/abc123/assets/original.png?exp=1&sig=x',
+      assembledImageUrl: '/api/guides/abc123/assets/assembled.png?exp=1&sig=x',
       guideImageUrl: '/api/guides/abc123/assets/guide.png?exp=1&sig=x',
       steps: [
         {
@@ -32,4 +34,9 @@ test('mapApiGuide maps a completed API payload into the preview shape', () => {
   assert.equal(guide.steps[0].warning, 'Do not force joints.')
   assert.equal(guide.parts[0].quantity, 3)
   assert.equal(guide.difficulty, 'AI draft')
+  assert.equal(guide.partsImageUrl, 'http://localhost:4000/api/guides/abc123/assets/original.png?exp=1&sig=x')
+  assert.equal(
+    guide.assembledImageUrl,
+    'http://localhost:4000/api/guides/abc123/assets/assembled.png?exp=1&sig=x',
+  )
 })

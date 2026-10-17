@@ -62,6 +62,8 @@ function publicGuide(guide, { includeOwner = false } = {}) {
     parts: guide.parts || [],
     safetyNotes: guide.safetyNotes || [],
     uncertainties: guide.analysis?.uncertaintyNotes || [],
+    partsImageUrl: guide.originalImageKey ? signAssetPath(guide.id, 'original.png') : undefined,
+    assembledImageUrl: guide.assembledImageKey ? signAssetPath(guide.id, 'assembled.png') : undefined,
     guideImageUrl: guide.guideImageKey ? signAssetPath(guide.id, 'guide.png') : undefined,
     expiresAt: guide.expiresAt,
   }
@@ -69,13 +71,19 @@ function publicGuide(guide, { includeOwner = false } = {}) {
   return payload
 }
 
-async function storeGuideAssets(guideId, { original, composed, illustrations }) {
+async function storeGuideAssets(guideId, { parts, assembled, composed, illustrations }) {
   const prefix = `guides/${guideId}`
   const originalImageKey = `${prefix}/original.png`
+  const assembledImageKey = `${prefix}/assembled.png`
   const guideImageKey = `${prefix}/guide.png`
   const stepImageKeys = []
 
-  await putObject({ key: originalImageKey, body: original.buffer, contentType: original.mimeType || 'image/png' })
+  await putObject({ key: originalImageKey, body: parts.buffer, contentType: parts.mimeType || 'image/png' })
+  await putObject({
+    key: assembledImageKey,
+    body: assembled.buffer,
+    contentType: assembled.mimeType || 'image/png',
+  })
   await putObject({ key: guideImageKey, body: composed.buffer, contentType: 'image/png' })
 
   for (const illustration of illustrations) {
@@ -84,7 +92,7 @@ async function storeGuideAssets(guideId, { original, composed, illustrations }) 
     stepImageKeys.push(key)
   }
 
-  return { originalImageKey, guideImageKey, stepImageKeys }
+  return { originalImageKey, assembledImageKey, guideImageKey, stepImageKeys }
 }
 
 export const generateGuide = asyncHandler(async (req, res) => {
@@ -139,7 +147,8 @@ export const generateGuide = asyncHandler(async (req, res) => {
   let keys
   try {
     keys = await storeGuideAssets(String(guideId), {
-      original: req.validatedImage,
+      parts: req.validatedPartsImage,
+      assembled: req.validatedAssembledImage,
       composed,
       illustrations,
     })
@@ -164,6 +173,7 @@ export const generateGuide = asyncHandler(async (req, res) => {
       })),
     }),
     originalImageKey: keys.originalImageKey,
+    assembledImageKey: keys.assembledImageKey,
     guideImageKey: keys.guideImageKey,
     stepImageKeys: keys.stepImageKeys,
   })
@@ -196,6 +206,7 @@ export const listGuides = asyncHandler(async (req, res) => {
       createdAt: guide.createdAt,
       expiresAt: guide.expiresAt,
       thumbnailUrl: (() => {
+        if (guide.originalImageKey) return signAssetPath(guide.id, 'original.png')
         const stepCount = Array.isArray(guide.stepImageKeys) ? guide.stepImageKeys.length : 0
         if (stepCount > 0) return signAssetPath(guide.id, `step-${stepCount}.png`)
         if (guide.guideImageKey) return signAssetPath(guide.id, 'guide.png')

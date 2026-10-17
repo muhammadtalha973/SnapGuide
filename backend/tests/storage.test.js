@@ -33,6 +33,7 @@ test('cleanupExpiredGuides deletes files and metadata', async () => {
     ownerId: 'anon_testownerid1234',
     status: 'completed',
     originalImageKey: 'guides/cleanup/original.png',
+    assembledImageKey: 'guides/cleanup/assembled.png',
     guideImageKey: 'guides/cleanup/guide.png',
     stepImageKeys: ['guides/cleanup/step-1.png'],
     expiresAt: new Date(Date.now() - 1000),
@@ -40,6 +41,7 @@ test('cleanupExpiredGuides deletes files and metadata', async () => {
   await putObject({ key: guide.guideImageKey, body: Buffer.from('guide'), contentType: 'image/png' })
   await putObject({ key: guide.stepImageKeys[0], body: Buffer.from('step'), contentType: 'image/png' })
   await putObject({ key: guide.originalImageKey, body: Buffer.from('orig'), contentType: 'image/png' })
+  await putObject({ key: guide.assembledImageKey, body: Buffer.from('assembled'), contentType: 'image/png' })
 
   const result = await cleanupExpiredGuides()
   assert.equal(result.deleted, 1)

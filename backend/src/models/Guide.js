@@ -65,6 +65,7 @@ const guideSchema = new mongoose.Schema(
     parts: { type: [partSchema], default: [] },
     safetyNotes: stringList({ maxItems: 20, maxLength: 400 }),
     originalImageKey: { type: String, trim: true, maxlength: 512 },
+    assembledImageKey: { type: String, trim: true, maxlength: 512 },
     guideImageKey: { type: String, trim: true, maxlength: 512 },
     stepImageKeys: stringList({ maxItems: 40, maxLength: 512 }),
     mimeType: { type: String, enum: GUIDE_MIME_TYPES, default: 'image/png' },

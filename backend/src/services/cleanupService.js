@@ -3,7 +3,12 @@ import { deleteGuideById, findExpiredGuides } from './guideRepository.js'
 import { deleteObjects } from './storageService.js'
 
 export function storageKeysFor(guide) {
-  return [guide.originalImageKey, guide.guideImageKey, ...(guide.stepImageKeys || [])].filter(Boolean)
+  return [
+    guide.originalImageKey,
+    guide.assembledImageKey,
+    guide.guideImageKey,
+    ...(guide.stepImageKeys || []),
+  ].filter(Boolean)
 }
 
 export async function deleteGuideAndFiles(guide) {

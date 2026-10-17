@@ -31,6 +31,8 @@ export async function loadGuideForAsset(id) {
 
 export function assetKey(guide, asset) {
   if (asset === 'guide.png') return guide.guideImageKey
+  if (asset === 'original.png' || asset === 'parts.png') return guide.originalImageKey
+  if (asset === 'assembled.png') return guide.assembledImageKey
   const step = /^step-(\d+)\.png$/.exec(asset)
   if (step) {
     const index = Number(step[1]) - 1

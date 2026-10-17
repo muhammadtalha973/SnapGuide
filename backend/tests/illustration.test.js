@@ -74,6 +74,8 @@ test('generate returns a composed guide image when analysis and illustrations su
   assert.equal(response.body.success, true)
   assert.equal(response.body.status, 'completed')
   assert.match(response.body.guideImageUrl, /\/api\/guides\/.+\/assets\/guide\.png\?exp=/)
+  assert.match(response.body.partsImageUrl, /\/api\/guides\/.+\/assets\/original\.png\?exp=/)
+  assert.match(response.body.assembledImageUrl, /\/api\/guides\/.+\/assets\/assembled\.png\?exp=/)
   assert.match(response.body.steps[0].imageUrl, /\/api\/guides\/.+\/assets\/step-1\.png\?exp=/)
   assert.equal(typeof response.body.ownerId, 'string')
   assert.equal(response.body.objectName, 'Flat-pack shelf')

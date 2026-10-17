@@ -55,6 +55,10 @@ test('owner can fetch, export, and delete a guide; others cannot', async () => {
   const fetched = await request(app).get(`/api/guides/${guideId}`).set(auth).expect(200)
   assert.equal(fetched.body.objectName, 'Flat-pack shelf')
   assert.equal(fetched.body.guideImageUrl.includes('sig='), true)
+  assert.match(fetched.body.partsImageUrl, /\/api\/guides\/.+\/assets\/original\.png\?exp=/)
+  assert.match(fetched.body.assembledImageUrl, /\/api\/guides\/.+\/assets\/assembled\.png\?exp=/)
+  await request(app).get(fetched.body.partsImageUrl).expect(200)
+  await request(app).get(fetched.body.assembledImageUrl).expect(200)
 
   const png = await request(app)
     .get(`/api/guides/${guideId}/export?format=png`)
@@ -93,7 +97,7 @@ test('owner can list previous completed guides; others see none of them', async 
   assert.equal(listed.body.guides[0].guideId, guideId)
   assert.equal(listed.body.guides[0].objectName, objectName)
   assert.equal(listed.body.guides[0].status, 'completed')
-  assert.match(listed.body.guides[0].thumbnailUrl, /\/api\/guides\/.+\/assets\/step-\d+\.png\?exp=/)
+  assert.match(listed.body.guides[0].thumbnailUrl, /\/api\/guides\/.+\/assets\/original\.png\?exp=/)
 })
 
 test('expired asset signatures are rejected', async () => {
