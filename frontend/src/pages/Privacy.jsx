@@ -7,8 +7,9 @@ export default function Privacy() {
         object) are uploaded to the SnapGuide API so a vision model can analyze them and an
         image model can draft illustrations. Files are stored
         privately and expire after the configured retention period. Do not upload photos
-        you do not want processed by those providers. Login on this demo still stays in
-        your browser and is not a production identity system.
+        you do not want processed by those providers. Your email and hashed password are
+        stored so you can sign in and see your guides. Billing identifiers from Paddle
+        are stored so we can apply your plan.
       </p>
     </div>
   )

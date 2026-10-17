@@ -31,6 +31,18 @@ export default function Footer() {
             Privacy
           </Link>
           <Link
+            to="/terms"
+            className="text-muted transition-colors duration-150 hover:text-brand"
+          >
+            Terms
+          </Link>
+          <Link
+            to="/refund"
+            className="text-muted transition-colors duration-150 hover:text-brand"
+          >
+            Refunds
+          </Link>
+          <Link
             to="/contact"
             className="text-muted transition-colors duration-150 hover:text-brand"
           >
