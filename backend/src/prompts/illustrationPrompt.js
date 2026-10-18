@@ -4,13 +4,20 @@ export function buildIllustrationPrompt({ objectName, step, totalSteps, componen
     .map((part) => `${part.name} (visible count ${part.quantityVisible})`)
     .join('; ')
 
+  const last =
+    step.number === totalSteps
+      ? 'This is the last step: the drawing may match the assembled photo, but only after the action in this step is complete.'
+      : 'This is not the last step: do not draw the fully assembled object. Show only the parts that should already be joined after this step, plus the pieces being attached now.'
+
   return `Create a single centered technical drawing of the object only. Fill most of the frame with the furniture or parts.
 
-You are given reference photos: first the unassembled parts, then the fully assembled object. Match materials, color, and the finished look from the assembled photo. Use the parts photo for component shapes. Show this step as a stage between those two photos.
+You are given reference photos: first the unassembled parts, then the fully assembled object. If a third image is present, it is the previous step drawing — continue from that stage, do not restart from loose parts unless this is step 1.
 
-Preserve the identifiable appearance, approximate proportions, material, and color of the photographed object and its visible components.
+Match materials, color, and part shapes from the photos. The drawing must show the same object as the photos, at the stage described below.
 
-Show the object at the correct stage of the assembly sequence. Represent the intended movement or attachment with simple arrows only, no words on the arrows.
+${last}
+
+Show the intended movement or attachment with simple arrows only, no words on the arrows.
 
 IMPORTANT: The image must be a picture of the object on a plain white background. Do not create a two-column layout. Do not draw a caption panel, sidebar, instruction card, title, "Step 1 of 4", or any other writing. No letters, numbers, labels, or watermarks except part codes that are already stamped on the photographed wood. Draw without relying on small embedded text. SnapGuide will print the instructions under the image in HTML, so never paint those sentences into the picture.
 

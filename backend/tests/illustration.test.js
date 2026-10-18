@@ -36,6 +36,7 @@ test('illustration prompts forbid invented hardware', () => {
   })
   assert.match(prompt, /Do not add unsupported components/)
   assert.match(prompt, /without relying on small embedded text/)
+  assert.match(prompt, /do not draw the fully assembled object/i)
 })
 
 test('generateStepIllustrations uses the photo plus prior step as references', async () => {
