@@ -15,11 +15,11 @@ services:
       - key: FRONTEND_URL
         value: https://getsnapguide.com
       - key: PADDLE_ENV
-        value: production
+        value: sandbox
       - key: PADDLE_PRICE_STANDARD
-        value: pri_01m51z7ph0kjntf3nm6v60td51
+        value: pri_01m52aenjraap7x7am5cq7r08x
       - key: PADDLE_PRICE_PREMIUM
-        value: pri_01m51zbvta24jzdm4r0654e20e
+        value: pri_01m52ah4w90q5fx7xxktcvtncv
       - key: STORAGE_PROVIDER
         value: gridfs
       - key: MONGODB_URI
