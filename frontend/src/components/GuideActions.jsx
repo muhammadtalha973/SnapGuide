@@ -60,7 +60,7 @@ export default function GuideActions({
 
   return (
     <div>
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:justify-end">
         <Button
           icon={ImageDown}
           disabled={Boolean(busy)}

@@ -10,11 +10,12 @@ const GuidePreview = forwardRef(function GuidePreview(
   ref,
 ) {
   const [openStep, setOpenStep] = useState(null)
+  const generated = !guide.isSample && !compact
   const gridClass = compact
     ? 'grid-cols-2 gap-3 lg:grid-cols-3'
     : guide.isSample
       ? 'grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3'
-      : 'grid-cols-1 gap-6 xl:grid-cols-2'
+      : 'grid-cols-1 gap-5'
 
   return (
     <article
@@ -32,7 +33,8 @@ const GuidePreview = forwardRef(function GuidePreview(
         </p>
       ) : null}
 
-      <div className={compact ? 'p-3 sm:p-5' : 'p-4 sm:p-6 lg:p-7'}>
+      <div className={compact ? 'p-3 sm:p-5' : generated ? 'p-4 sm:p-6 lg:p-8' : 'p-4 sm:p-6 lg:p-7'}>
+        {generated ? null : (
         <header className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <h2
@@ -48,20 +50,34 @@ const GuidePreview = forwardRef(function GuidePreview(
             {guide.difficulty} · {guide.steps.length} Steps
           </span>
         </header>
+        )}
 
-        <div className={`grid ${gridClass}`}>
-          {guide.steps.map((step) => (
-            <GuideStepCard
-              key={step.number}
-              step={step}
-              compact={compact}
-              originalIllustration={!guide.isSample}
-              onOpen={setOpenStep}
-            />
-          ))}
-          <PartsList parts={guide.parts} compact={compact} />
-        </div>
+        {generated ? (
+          <div className="grid grid-cols-1 gap-8">
+            {guide.steps.map((step) => (
+              <GuideStepCard
+                key={step.number}
+                step={step}
+                originalIllustration
+                onOpen={setOpenStep}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className={`grid ${gridClass}`}>
+            {guide.steps.map((step) => (
+              <GuideStepCard
+                key={step.number}
+                step={step}
+                compact={compact}
+                onOpen={setOpenStep}
+              />
+            ))}
+            <PartsList parts={guide.parts} compact={compact} />
+          </div>
+        )}
 
+        {generated ? null : (
         <div className="mt-4 flex items-start gap-2 rounded-2xl bg-mint-soft px-3 py-3 sm:mt-5 sm:items-center">
           <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white sm:mt-0">
             <Check size={14} aria-hidden="true" />
@@ -70,13 +86,10 @@ const GuidePreview = forwardRef(function GuidePreview(
             {guide.completionNote}
           </p>
         </div>
+        )}
       </div>
       {openStep ? (
-        <GuideStepLightbox
-          step={openStep}
-          originalIllustration={!guide.isSample}
-          onClose={() => setOpenStep(null)}
-        />
+        <GuideStepLightbox step={openStep} onClose={() => setOpenStep(null)} />
       ) : null}
     </article>
   )

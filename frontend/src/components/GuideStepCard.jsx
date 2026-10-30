@@ -32,33 +32,22 @@ export default function GuideStepCard({
 
   if (originalIllustration) {
     return (
-      <article className="flex h-full min-w-0 flex-col">
+      <article className="min-w-0">
+        <h3 className="mb-3 break-words text-xl font-extrabold leading-7 text-ink sm:text-2xl">
+          <span className="text-brand">Step {step.number}.</span> {step.title}
+        </h3>
         <button
           type="button"
-          className="group grid min-h-[220px] w-full cursor-pointer grid-cols-1 overflow-hidden rounded-xl border border-line bg-white text-left transition-shadow duration-150 hover:shadow-md sm:min-h-[280px] sm:grid-cols-[minmax(12rem,0.4fr)_1fr] sm:rounded-2xl"
+          className="block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-line bg-white"
           onClick={() => onOpen?.(step)}
           aria-haspopup="dialog"
-          aria-label={`View step ${step.number}: ${step.title}`}
+          aria-label={`Zoom step ${step.number} image: ${step.title}`}
         >
-          <div className="flex flex-col justify-center px-4 py-4 sm:px-5 sm:py-5">
-            <p className="text-xs font-extrabold uppercase tracking-wide text-brand">
-              Step {step.number}
-            </p>
-            <h3 className="mt-2 break-words text-base font-extrabold leading-6 text-ink sm:text-lg sm:leading-7">
-              {step.title}
-            </h3>
-            <p className="mt-2 break-words text-sm leading-6 text-muted">{step.instruction}</p>
-            {step.warning ? (
-              <p className="mt-2 break-words text-xs font-semibold leading-5 text-coral">{step.warning}</p>
-            ) : null}
-          </div>
-          <div className="relative min-h-[200px] overflow-hidden bg-white sm:min-h-full">
-            <SafeImage
-              src={step.image}
-              alt=""
-              className="absolute inset-y-0 right-0 h-full w-[175%] max-w-none object-cover object-right"
-            />
-          </div>
+          <SafeImage
+            src={step.image}
+            alt={step.imageAlt || step.title}
+            className="h-auto w-full object-contain"
+          />
         </button>
       </article>
     )

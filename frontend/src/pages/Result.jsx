@@ -81,73 +81,76 @@ export default function Result() {
   if (!guide) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-10 sm:px-6 sm:py-14">
-        <p className="text-sm text-muted">Loading your assembly guide…</p>
+        <div className="animate-pulse rounded-[28px] border border-line bg-paper p-8">
+          <div className="h-4 w-24 rounded-full bg-mint" />
+          <div className="mt-4 h-8 w-2/3 rounded-full bg-ivory-deep" />
+          <div className="mt-3 h-4 w-full max-w-xl rounded-full bg-ivory-deep" />
+          <p className="mt-8 text-sm text-muted">Loading your assembly guide…</p>
+        </div>
       </div>
     )
   }
 
+  const partsSrc = upload.partsPreviewUrl || guide.partsImageUrl
+  const assembledSrc = upload.assembledPreviewUrl || guide.assembledImageUrl
+
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-6 sm:py-14">
-      <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="text-sm font-semibold text-brand">Your result</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            Your Assembly Guide
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
-            This is an AI draft from your photo. It is not a substitute for the manufacturer’s
-            instructions. Confirm every step before you assemble.
-          </p>
+    <div className="hero-glow">
+      <div className="mx-auto max-w-6xl px-5 py-8 sm:px-6 sm:py-12">
+        <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-brand">Your result</p>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+              {guide.title}
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted">
+              {guide.subtitle} Confirm every step against the real object before you assemble.
+            </p>
+            <p className="mt-3 text-xs font-bold uppercase tracking-[0.14em] text-muted">
+              {guide.difficulty} · {guide.steps.length} steps
+            </p>
+          </div>
+          <GuideActions
+            targetRef={exportRef}
+            guideId={guide.id}
+            onGenerateAnother={generateAnother}
+            onDeleted={handleDeleted}
+            canGenerateAnother={canGenerate({ user })}
+          />
         </div>
-        <GuideActions
-          targetRef={exportRef}
-          guideId={guide.id}
-          onGenerateAnother={generateAnother}
-          onDeleted={handleDeleted}
-          canGenerateAnother={canGenerate({ user })}
-        />
+
+        {partsSrc || assembledSrc ? (
+          <div className="mb-6 grid gap-3 sm:grid-cols-2">
+            {partsSrc ? (
+              <figure className="overflow-hidden rounded-2xl border border-line bg-paper">
+                <SafeImage
+                  src={partsSrc}
+                  alt="Unassembled parts you uploaded"
+                  className="h-28 w-full object-cover sm:h-32"
+                />
+                <figcaption className="px-3 py-2 text-xs font-semibold text-ink">Unassembled parts</figcaption>
+              </figure>
+            ) : null}
+            {assembledSrc ? (
+              <figure className="overflow-hidden rounded-2xl border border-line bg-paper">
+                <SafeImage
+                  src={assembledSrc}
+                  alt="Assembled object you uploaded"
+                  className="h-28 w-full object-cover sm:h-32"
+                />
+                <figcaption className="px-3 py-2 text-xs font-semibold text-ink">Assembled object</figcaption>
+              </figure>
+            ) : null}
+          </div>
+        ) : null}
+
+        <aside className="mb-6 flex gap-3 rounded-2xl border border-[rgb(14_138_99_/_0.16)] bg-mint-soft p-4">
+          <ShieldAlert className="mt-0.5 shrink-0 text-brand" size={20} aria-hidden="true" />
+          <p className="text-sm leading-6 text-muted">{guide.safetyNotice}</p>
+        </aside>
+
+        <GuidePreview ref={exportRef} guide={guide} />
       </div>
-
-      {upload.partsPreviewUrl ||
-      upload.assembledPreviewUrl ||
-      guide.partsImageUrl ||
-      guide.assembledImageUrl ? (
-        <div className="mb-6 grid gap-3 sm:grid-cols-2">
-          {upload.partsPreviewUrl || guide.partsImageUrl ? (
-            <div className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-3">
-              <SafeImage
-                src={upload.partsPreviewUrl || guide.partsImageUrl}
-                alt="Unassembled parts you uploaded"
-                className="h-16 w-16 rounded-xl object-cover"
-              />
-              <div>
-                <p className="text-sm font-bold text-ink">Unassembled parts</p>
-                <p className="text-xs text-muted">{upload.partsFile?.name || 'Your parts photo'}</p>
-              </div>
-            </div>
-          ) : null}
-          {upload.assembledPreviewUrl || guide.assembledImageUrl ? (
-            <div className="flex items-center gap-4 rounded-2xl border border-line bg-paper p-3">
-              <SafeImage
-                src={upload.assembledPreviewUrl || guide.assembledImageUrl}
-                alt="Assembled object you uploaded"
-                className="h-16 w-16 rounded-xl object-cover"
-              />
-              <div>
-                <p className="text-sm font-bold text-ink">Assembled object</p>
-                <p className="text-xs text-muted">{upload.assembledFile?.name || 'Your assembled photo'}</p>
-              </div>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
-      <GuidePreview ref={exportRef} guide={guide} />
-
-      <aside className="mt-8 flex gap-3 rounded-2xl border border-line bg-paper p-4">
-        <ShieldAlert className="mt-0.5 shrink-0 text-brand" size={20} aria-hidden="true" />
-        <p className="text-sm leading-6 text-muted">{guide.safetyNotice}</p>
-      </aside>
     </div>
   )
 }

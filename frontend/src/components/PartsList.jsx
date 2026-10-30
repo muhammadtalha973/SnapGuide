@@ -13,7 +13,7 @@ export default function PartsList({ parts, compact = false }) {
       >
         Parts list
       </h3>
-      <ul className="mt-2 flex min-h-0 flex-1 flex-col justify-evenly">
+      <ul className="mt-2 flex min-h-0 flex-1 flex-col">
         {parts.map((part) => (
           <li
             key={part.id}
