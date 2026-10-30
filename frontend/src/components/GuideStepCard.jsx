@@ -32,13 +32,13 @@ export default function GuideStepCard({
 
   if (originalIllustration) {
     return (
-      <article className="min-w-0">
-        <h3 className="mb-3 break-words text-xl font-extrabold leading-7 text-ink sm:text-2xl">
+      <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-paper">
+        <h3 className="px-4 pt-3 text-sm font-extrabold leading-5 text-ink sm:text-[15px]">
           <span className="text-brand">Step {step.number}.</span> {step.title}
         </h3>
         <button
           type="button"
-          className="block w-full cursor-zoom-in overflow-hidden rounded-2xl border border-line bg-white"
+          className="mt-2 flex h-40 w-full cursor-zoom-in items-center justify-center bg-white px-2 pb-2 sm:h-44"
           onClick={() => onOpen?.(step)}
           aria-haspopup="dialog"
           aria-label={`Zoom step ${step.number} image: ${step.title}`}
@@ -46,7 +46,7 @@ export default function GuideStepCard({
           <SafeImage
             src={step.image}
             alt={step.imageAlt || step.title}
-            className="h-auto w-full object-contain"
+            className="max-h-full max-w-full object-contain"
           />
         </button>
       </article>

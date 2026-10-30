@@ -53,7 +53,7 @@ const GuidePreview = forwardRef(function GuidePreview(
         )}
 
         {generated ? (
-          <div className="grid grid-cols-1 gap-8">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {guide.steps.map((step) => (
               <GuideStepCard
                 key={step.number}
