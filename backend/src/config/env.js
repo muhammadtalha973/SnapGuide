@@ -31,7 +31,7 @@ const envSchema = z.object({
     const trimmed = String(value).trim()
     return trimmed === '' ? undefined : trimmed
   }, z.string().min(8).optional()),
-  VISION_MODEL: z.string().trim().min(1).default('gpt-4o'),
+  VISION_MODEL: z.string().trim().min(1).default('gpt-4.1'),
   VISION_TIMEOUT_MS: z.coerce.number().int().min(5000).max(120000).default(45000),
   IMAGE_GENERATION_MODEL: z.string().trim().min(1).default('gpt-image-1.5'),
   IMAGE_QUALITY: z.enum(['low', 'medium', 'high', 'auto']).default('medium'),

@@ -12,4 +12,5 @@ test('analysis prompts ask for labeled parts, hardware, and a real join sequence
   assert.match(user, /3 to 6/)
   assert.match(user, /Do not spend a step on/)
   assert.match(user, /2 to 3 sentences/)
+  assert.match(user, /evidenceSummary must say what you see/)
 })

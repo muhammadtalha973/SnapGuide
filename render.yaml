@@ -20,6 +20,10 @@ services:
         value: pri_01m52aenjraap7x7am5cq7r08x
       - key: PADDLE_PRICE_PREMIUM
         value: pri_01m52ah4w90q5fx7xxktcvtncv
+      - key: VISION_MODEL
+        value: gpt-4.1
+      - key: IMAGE_QUALITY
+        value: medium
       - key: STORAGE_PROVIDER
         value: gridfs
       - key: MONGODB_URI

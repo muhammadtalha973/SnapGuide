@@ -110,28 +110,23 @@ export async function generateStepIllustrations({
   const assembled = assembledImage || parts
   const selected = steps.slice(0, env.MAX_GUIDE_STEPS)
   const illustrations = []
-  let previous
 
-  for (const step of selected) {
+  for (const [index, step] of selected.entries()) {
     const prompt = buildIllustrationPrompt({
       objectName: analysis.objectName,
       step,
       totalSteps: selected.length,
       components: analysis.visibleComponents,
+      previousSteps: selected.slice(0, index),
     })
 
-    const images = [parts, assembled]
-    if (previous) images.push(previous)
-
-    const buffer = await imageTransport.edit({ images, prompt })
+    const buffer = await imageTransport.edit({ images: [parts, assembled], prompt })
     const normalized = await sharp(buffer)
       .resize(1024, 1024, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
       .png()
       .toBuffer()
 
-    const item = { number: step.number, buffer: normalized, mimeType: 'image/png' }
-    illustrations.push(item)
-    previous = item
+    illustrations.push({ number: step.number, buffer: normalized, mimeType: 'image/png' })
   }
 
   if (!illustrations.length) {

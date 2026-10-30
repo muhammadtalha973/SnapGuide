@@ -72,7 +72,7 @@ Generate a guide:
 curl -F "image=@path/to/unassembled-item.jpg" http://localhost:4000/api/guides/generate
 ```
 
-- `VISION_MODEL` defaults to `gpt-4o` (image input + structured JSON).
+- `VISION_MODEL` defaults to `gpt-4.1` (image input + structured JSON).
 - `IMAGE_GENERATION_MODEL` defaults to `gpt-image-1.5`, using `images.edit` so the original photo is a reference. Do not set this to a text-only model.
 
 A supported photo returns `200` with `status: "completed"`, an `ownerId`, and short-lived signed `guideImageUrl` / step `imageUrl` paths. Keep `ownerId` and send it as `X-Owner-Id` on later requests.

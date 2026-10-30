@@ -1,20 +1,29 @@
-export function buildIllustrationPrompt({ objectName, step, totalSteps, components }) {
+export function buildIllustrationPrompt({ objectName, step, totalSteps, components, previousSteps = [] }) {
   const componentList = components
     .slice(0, 24)
     .map((part) => `${part.name} (visible count ${part.quantityVisible})`)
     .join('; ')
 
+  const alreadyJoined = previousSteps.length
+    ? `Already joined after earlier steps (keep these in the drawing): ${previousSteps
+        .map((item) => `Step ${item.number}: ${item.title}`)
+        .join('; ')}.`
+    : 'This is the first join. Start from the parts in Image 1. Do not show the finished object yet.'
+
   const last =
     step.number === totalSteps
-      ? 'This is the last step: the drawing may match the assembled photo, but only after the action in this step is complete.'
-      : 'This is not the last step: do not draw the fully assembled object. Show only the parts that should already be joined after this step, plus the pieces being attached now.'
+      ? 'This is the last step: after this join the drawing should match the assembled photo (Image 2).'
+      : 'This is not the last step: do not draw the fully assembled object. Show only the sub-assembly that exists after this join.'
 
-  return `Create a single centered technical drawing of the object only. Fill most of the frame with the furniture or parts.
+  return `Create a single centered IKEA-style technical drawing of THIS object only. Fill most of the frame with the furniture or parts.
 
-You are given reference photos: first the unassembled parts, then the fully assembled object. If a third image is present, it is the previous step drawing — continue from that stage, do not restart from loose parts unless this is step 1.
+You are given two reference photographs only:
+- Image 1: unassembled parts (use this for part shapes, holes, grooves, and hardware)
+- Image 2: the fully assembled object (use this for color, material, orientation, and which way is up)
 
-Match materials, color, and part shapes from the photos. The drawing must show the same object as the photos, at the stage described below.
+Copy the photographed object. Same number of legs, panels, shelves, and holes you can see. Do not substitute a generic shelf, chair, or table.
 
+${alreadyJoined}
 ${last}
 
 Show the intended movement or attachment with simple arrows only, no words on the arrows.

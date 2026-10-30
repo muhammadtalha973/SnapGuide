@@ -34,7 +34,8 @@ export default function Result() {
 
     let cancelled = false
     setLoadError('')
-    setGuide(null)
+    const cached = loadGeneratedGuide()
+    if (cached?.id !== id) setGuide(null)
 
     fetchGuide(id)
       .then((next) => {

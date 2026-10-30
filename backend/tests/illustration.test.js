@@ -39,7 +39,7 @@ test('illustration prompts forbid invented hardware', () => {
   assert.match(prompt, /do not draw the fully assembled object/i)
 })
 
-test('generateStepIllustrations uses the photo plus prior step as references', async () => {
+test('generateStepIllustrations uses only the two real photos as references', async () => {
   const calls = []
   imageTransport.edit = async ({ images, prompt }) => {
     calls.push({ count: images.length, prompt })
@@ -57,8 +57,9 @@ test('generateStepIllustrations uses the photo plus prior step as references', a
 
   assert.equal(result.length, 2)
   assert.equal(calls[0].count, 2)
-  assert.equal(calls[1].count, 3)
+  assert.equal(calls[1].count, 2)
   assert.match(calls[0].prompt, /Step 1 of 2/)
+  assert.match(calls[1].prompt, /Already joined after earlier steps/)
 })
 
 test('generate returns a composed guide image when analysis and illustrations succeed', async () => {
